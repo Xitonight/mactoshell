@@ -296,7 +296,7 @@ Releases are automated via [Release Please](https://github.com/googleapis/releas
 ### GitHub Actions Workflows
 
 - **[`.github/workflows/ci.yml`](.github/workflows/ci.yml):** Runs `nix flake check` and `nix build` on every push to `main`, every pull request, and manual dispatch.
-- **[`.github/workflows/release-please.yml`](.github/workflows/release-please.yml):** Runs on every push to `main` to manage the Release PR and publish releases when merged.
+- **[`.github/workflows/release-please.yml`](.github/workflows/release-please.yml):** Runs after `CI` succeeds on pushes to `main` to manage the Release PR and publish releases when merged.
 - **[`.github/workflows/release.yml`](.github/workflows/release.yml):** Kept for manual `v*` tag pushes. Verifies the tag matches `version` in `nix/package.nix`, runs `nix flake check` and `nix build`, and creates a GitHub Release.
 
 ## License
