@@ -1,0 +1,169 @@
+# Quickshell Desktop Shell
+
+A lightweight, Material Design 3 (M3) desktop shell built with [Quickshell](https://quickshell.outfoxxed.me/) for Hyprland. It features a full-width solid top bar with concave corner fillets, live dynamic theming via [`matugen`](https://github.com/InioX/matugen), and a complete notification system with floating toast popups, coalescing, inline replies, Do Not Disturb, and a Notification Center drawer.
+
+## Features
+
+- **Material Design 3 Top Bar (`Bar.qml`):** Full-width solid tonal surface with a subtle top highlight sheen, bottom hairline divider, and click-through concave rounded screen corners (`BarCorner.qml`). Multi-monitor ready via `Quickshell.screens`.
+- **Hyprland Integration:** Navigation-style workspace pills (`Workspaces.qml`) showing occupied, active, focused, and urgent states, plus an auto-hiding focused window title (`ActiveWindow.qml`).
+- **System Status & Media Chips:** Tabular-numeral clock & date (`Clock.qml`), auto-hiding MPRIS now-playing chip with progress fill and animated pulse (`Media.qml`), auto-hiding StatusNotifier system tray (`Tray.qml`), PipeWire volume control with progress fill (`Volume.qml`), and `nmcli` network indicator (`Network.qml`).
+- **Notification System (`Notifications.qml`):**
+  - Full `org.freedesktop.Notifications` daemon via `Quickshell.Services.Notifications` (`keepOnReload: true`).
+  - Smoothly animated top-center floating toast stack (`NotificationPopups.qml`) and scrollable Notification Center drawer (`NotificationCenter.qml`).
+  - Shared M3 card (`NotificationCard.qml`) supporting app icons, images, actions, critical urgency styling, and inline replies.
+  - Automatic coalescing for repetitive notifications using synchronous hints (`x-canonical-private-synchronous`, `synchronous`) or matching `appName + summary` within a configurable window (`5000ms`).
+  - Do Not Disturb (DND) mode that suppresses popups while still recording history.
+  - Smart `Super + N` IPC action (`smartAction`): focus inline reply → dismiss → toggle Notification Center.
+- **Live Dynamic Theming (`Theme.qml`):** Watches `~/.cache/matugen/quickshell-colors.json` and smoothly animates M3 color tokens whenever your wallpaper palette updates—with a built-in M3 dark fallback palette if the file is absent.
+
+## Tech Stack & Requirements
+
+- **Shell & Runtime:** Quickshell `0.3.2`, Qt `6.12` QML
+- **Compositor:** Hyprland (Wayland layer-shell)
+- **Audio & Networking:** PipeWire (via `Quickshell.Services.Pipewire`), NetworkManager (`nmcli`)
+- **Fonts:**
+  - `Roboto` (UI typography)
+  - `Material Symbols Rounded` (OpenType ligature icons)
+- **Optional:**
+  - [`matugen`](https://github.com/InioX/matugen) for wallpaper-driven M3 palettes
+  - [`devenv`](https://devenv.sh/) / Nix (`devenv.nix`) for reproducible local development
+
+## Directory Structure
+
+```text
+.
+├── AGENTS.md                                # Orientation guide for AI agents
+├── LICENSE                                  # Apache License 2.0
+├── devenv.nix / devenv.yaml / devenv.lock   # Local dev shell (quickshell + qtdeclarative)
+├── matugen/
+│   └── colors-quickshell.json               # Matugen M3 color template
+└── src/
+    ├── shell.qml                            # Entry point: Bar + NotificationPopups + NotificationCenter
+    ├── Bar.qml                              # Full-width solid M3 top bar (left/center/right layout)
+    ├── Theme.qml                            # Singleton: M3 color tokens, typography, metrics, live matugen FileView
+    ├── Time.qml                             # Singleton: SystemClock formatting (HH:mm, HH:mm:ss, ddd, d MMM)
+    ├── Notifications.qml                    # Singleton: NotificationServer, history, popups, coalescing, DND, IPC
+    └── components/
+        ├── ActiveWindow.qml                 # Focused Hyprland toplevel title (auto-hides)
+        ├── BarCorner.qml                    # Concave screen-corner fillet beneath the bar
+        ├── Clock.qml                        # Clock & date chip (click toggles seconds)
+        ├── M3Pill.qml                       # Reusable M3 tonal pill container with state layer
+        ├── Media.qml                        # Auto-hiding MPRIS now-playing chip
+        ├── Network.qml                      # nmcli network status icon chip (hover expands label)
+        ├── NotificationButton.qml           # Bar bell chip (LMB: panel, RMB: DND)
+        ├── NotificationCard.qml             # Shared M3 card (actions, image, critical style, inline reply)
+        ├── NotificationCenter.qml           # Top-center Notification Center drawer
+        ├── NotificationPopups.qml           # Top-center toast popup stack (ScriptModel + smooth animations)
+        ├── Tray.qml                         # Auto-hiding StatusNotifier system tray
+        ├── Volume.qml                       # PipeWire volume chip (click mute, scroll ±5%)
+        └── Workspaces.qml                   # Hyprland workspace pill indicators (click/scroll)
+```
+
+## Getting Started
+
+### Using `devenv` (recommended for development)
+
+Enter the dev shell, which provides `quickshell`, `qtdeclarative`, and preconfigured `QML_IMPORT_PATH` / `QMLLS_BUILD_DIRS` for QML language server support:
+
+```bash
+devenv shell
+qs -p src
+```
+
+### Running directly
+
+If `quickshell` (`qs`) is already installed on your system:
+
+```bash
+qs -p /path/to/shell/src
+```
+
+Quickshell automatically hot-reloads when QML files are edited. Because `NotificationServer` runs with `keepOnReload: true`, existing notifications are kept in history without re-popping as toasts on reload.
+
+> **Note:** Only one `org.freedesktop.Notifications` daemon can own the DBus name at a time. If another daemon (such as `swaync`, `dunst`, or `mako`) is running, stop it before starting this shell (e.g., `pkill swaync`).
+
+## Bar Layout & Interactions
+
+The top bar is organized into three zones:
+
+| Zone | Component | Behavior & Controls |
+| --- | --- | --- |
+| **Left** | `Workspaces` | Shows workspaces 1–5 plus any occupied workspaces up to 9. Click pill to switch; scroll wheel cycles `e-1` / `e+1`. |
+| **Left** | `ActiveWindow` | Displays the focused Hyprland window title (elided at 320px). Auto-hides when empty. |
+| **Center** | `Clock` | `HH:mm · ddd, d MMM` with accented hour and tabular numerals. Click to toggle seconds (`HH:mm:ss`). |
+| **Right** | `Media` | Auto-hiding MPRIS chip with progress sweep and 3-bar pulse while playing. **LMB:** play/pause, **RMB:** next track. |
+| **Right** | `Tray` | Auto-hiding StatusNotifier tray. **LMB:** activate item, **RMB:** open context menu (when available). |
+| **Right** | `Volume` | PipeWire default sink volume with subtle progress fill. **LMB:** toggle mute, **scroll:** ±5% (clamped 0–150%). |
+| **Right** | `Network` | Polls `nmcli` every 5s. Compact icon pill that expands to show connection name on hover. Click to refresh immediately. |
+| **Right** | `NotificationButton` | Shows bell icon (or `notifications_off` in DND) and unread count badge. **LMB:** toggle Notification Center, **RMB:** toggle DND. |
+
+## Notifications
+
+### Behavior
+
+- **Timeouts:**
+  - `Low` urgency defaults to `3500ms` (`Theme.notifLowTimeout`).
+  - `Normal` urgency defaults to `5000ms` (`Theme.notifDefaultTimeout`).
+  - `Critical` urgency never auto-expires and uses the M3 error border/accent.
+  - Explicit `expireTimeout` values are accepted in both seconds (`< 100`) and milliseconds (`>= 100`), capped at `30000ms`.
+  - Hovering over a toast or focusing its inline reply pauses auto-expiry.
+- **Coalescing:** Notifications sharing a synchronous hint (`x-canonical-private-synchronous` or `synchronous`), or matching `appName + summary` within `Theme.notifCoalesceWindow` (`5000ms`), update in place inside persistent popup slots without flicker and reset the expiry timer.
+- **Stack Limit:** Up to `4` toast popups are shown at once (`Theme.notifMaxPopups`).
+
+### Testing Notifications
+
+```bash
+notify-send "Test" "Hello from Quickshell"
+notify-send -u low "Low" "Auto-expires in 3.5s"
+notify-send -u critical "Critical" "Stays until dismissed"
+notify-send -h string:x-canonical-private-synchronous:volume "Volume" "60%"
+```
+
+## IPC Commands
+
+```bash
+# List available IPC targets and methods
+qs -p src ipc show
+
+# Reload matugen color palette manually
+qs -p src ipc call theme reload
+
+# Notifications
+qs -p src ipc call notifications smartAction   # Focus reply -> dismiss -> toggle panel
+qs -p src ipc call notifications togglePanel   # Open/close Notification Center
+qs -p src ipc call notifications toggleDnd     # Suppress popups, keep history
+qs -p src ipc call notifications clearAll      # Dismiss all notifications
+```
+
+### Suggested Hyprland Keybind
+
+```ini
+bind = SUPER, N, exec, qs -p /path/to/shell/src ipc call notifications smartAction
+```
+
+`smartAction` closes the Notification Center if open; otherwise, if popups are visible, it focuses an inline reply field (or dismisses the focused/topmost popup); otherwise, it opens the Notification Center. Pressing `Escape` also closes the drawer.
+
+## Dynamic Theming (`matugen`)
+
+`Theme.qml` watches `~/.cache/matugen/quickshell-colors.json` using `FileView { watchChanges: true; printErrors: false }`.
+
+To wire it into your `matugen` config, copy or symlink [`matugen/colors-quickshell.json`](matugen/colors-quickshell.json) into your templates directory and add a template entry targeting `~/.cache/matugen/quickshell-colors.json`:
+
+```toml
+[templates.quickshell]
+input_path = "~/.config/matugen/templates/colors-quickshell.json"
+output_path = "~/.cache/matugen/quickshell-colors.json"
+```
+
+When `matugen` writes the file, colors transition smoothly over `320ms` (`Theme.animColor`). Calling `qs ipc call theme reload` is also available if you prefer an explicit post-hook.
+
+## Customization & Notes
+
+- **Tokens & metrics:** Adjust bar height, corner radius, typography sizes, motion durations, notification widths, timeouts, and coalescing window in [`src/Theme.qml`](src/Theme.qml).
+- **Qt 6.12 property naming:** Never declare a QML property starting with `on` followed by an uppercase letter (e.g., `onSurface`, `onError`), as Qt 6.12 parses it as a signal handler. `Theme.qml` uses `snake_case` (`on_surface`, `on_error`, etc.) and maps camelCase JSON keys automatically inside `applyPalette()`.
+- **Fonts:** Icons use `Material Symbols Rounded` ligature strings (e.g., `"volume_up"`, `"wifi"`, `"notifications"`), not Nerd Font codepoints. After installing or updating system fonts, restart Quickshell rather than relying on hot-reload so fontconfig changes take effect.
+- **Wayland layer-shell:** `NotificationPopups.qml` includes a transparent `surfacePad` (`12px`) so rounded borders never clip during resize. Keyboard focus stays `WlrKeyboardFocus.None` except while the Notification Center is open or an inline reply input is focused (`WlrKeyboardFocus.OnDemand`).
+
+## License
+
+Licensed under the [Apache License 2.0](LICENSE).
