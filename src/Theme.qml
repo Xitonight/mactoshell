@@ -101,6 +101,13 @@ Singleton {
     readonly property int notifMaxPopups: 4
     readonly property int notifCoalesceWindow: 5000
 
+    // --- OSD Layout Metrics ---
+    readonly property int osdWidth: 252
+    readonly property int osdHeight: 48
+    readonly property int osdBottomMargin: 48
+    readonly property int osdTimeout: 1500
+    readonly property int osdTrackHeight: 6
+
     function applyPalette(jsonText) {
         if (!jsonText || jsonText.trim().length === 0)
             return;

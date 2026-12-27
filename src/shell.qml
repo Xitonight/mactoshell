@@ -5,4 +5,5 @@ Scope {
     Bar {}
     Components.NotificationPopups {}
     Components.NotificationCenter {}
+    Components.Osd {}
 }
