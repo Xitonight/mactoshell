@@ -102,6 +102,7 @@ programs.mactoshell = {
   # Optional: override the commands run by `mactoshell osd volume|brightness ...`
   # osd = {
   #   volumeUp = "pamixer -i 5";
+  #   volumeBoostUp = "wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+"; # unlocked by triple-tap at 100%
   #   volumeDown = "pamixer -d 5";
   #   volumeMute = "pamixer -t";
   #   volumeGet = ''echo "$(pamixer --get-volume) $(pamixer --get-mute)"'';
