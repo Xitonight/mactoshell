@@ -1,6 +1,6 @@
-# Quickshell Desktop Shell
+# mactoshell (Quickshell Desktop Shell)
 
-A lightweight, Material Design 3 (M3) desktop shell built with [Quickshell](https://quickshell.outfoxxed.me/) for Hyprland. It features a full-width solid top bar with concave corner fillets, live dynamic theming via [`matugen`](https://github.com/InioX/matugen), and a complete notification system with floating toast popups, coalescing, inline replies, Do Not Disturb, and a Notification Center drawer.
+A lightweight, Material Design 3 (M3) desktop shell built with [Quickshell](https://quickshell.outfoxxed.me/) for Hyprland, packaged for Nix / NixOS as **`mactoshell`**. It features a full-width solid top bar with concave corner fillets, live dynamic theming via [`matugen`](https://github.com/InioX/matugen), a lower-center M3 OSD pill for volume & brightness, and a complete notification system with floating toast popups, coalescing, inline replies, Do Not Disturb, and a Notification Center drawer.
 
 ## Features
 
@@ -14,6 +14,8 @@ A lightweight, Material Design 3 (M3) desktop shell built with [Quickshell](http
   - Automatic coalescing for repetitive notifications using synchronous hints (`x-canonical-private-synchronous`, `synchronous`) or matching `appName + summary` within a configurable window (`5000ms`).
   - Do Not Disturb (DND) mode that suppresses popups while still recording history.
   - Smart `Super + N` IPC action (`smartAction`): focus inline reply → dismiss → toggle Notification Center.
+- **On-Screen Display (`Osd.qml`):** Click-through lower-center floating M3 pill with animated progress track, icon, and tabular percentage for volume, brightness, or custom values—triggered via `mactoshell osd` with configurable backend commands.
+- **Nix Packaging & `mactoshell` CLI (`flake.nix`, `nix/`):** Reproducible `x86_64-linux` Nix flake exporting the `mactoshell` package/CLI, NixOS module, and Home Manager module.
 - **Live Dynamic Theming (`Theme.qml`):** Watches `~/.cache/matugen/quickshell-colors.json` and smoothly animates M3 color tokens whenever your wallpaper palette updates—with a built-in M3 dark fallback palette if the file is absent.
 
 ## Tech Stack & Requirements
@@ -34,15 +36,22 @@ A lightweight, Material Design 3 (M3) desktop shell built with [Quickshell](http
 .
 ├── AGENTS.md                                # Orientation guide for AI agents
 ├── LICENSE                                  # Apache License 2.0
+├── flake.nix / flake.lock                   # Nix flake (x86_64-linux package, NixOS & HM modules)
 ├── devenv.nix / devenv.yaml / devenv.lock   # Local dev shell (quickshell + qtdeclarative)
+├── nix/
+│   ├── package.nix                          # callPackage derivation for mactoshell
+│   ├── mactoshell.sh                        # mactoshell CLI wrapper (lifecycle, IPC, OSD)
+│   ├── nixos-module.nix                     # NixOS module (programs.mactoshell)
+│   └── hm-module.nix                        # Home Manager module (programs.mactoshell)
 ├── matugen/
-│   └── colors-quickshell.json               # Matugen M3 color template
+│   └── colors-quickshell.json               # Matugen M3 color template (also installed to share/matugen/)
 └── src/
-    ├── shell.qml                            # Entry point: Bar + NotificationPopups + NotificationCenter
+    ├── shell.qml                            # Entry point: Bar + NotificationPopups + NotificationCenter + Osd
     ├── Bar.qml                              # Full-width solid M3 top bar (left/center/right layout)
     ├── Theme.qml                            # Singleton: M3 color tokens, typography, metrics, live matugen FileView
     ├── Time.qml                             # Singleton: SystemClock formatting (HH:mm, HH:mm:ss, ddd, d MMM)
     ├── Notifications.qml                    # Singleton: NotificationServer, history, popups, coalescing, DND, IPC
+    ├── Osd.qml                              # Singleton: OSD state, auto-hide timer, IPC handler
     └── components/
         ├── ActiveWindow.qml                 # Focused Hyprland toplevel title (auto-hides)
         ├── BarCorner.qml                    # Concave screen-corner fillet beneath the bar
@@ -54,12 +63,98 @@ A lightweight, Material Design 3 (M3) desktop shell built with [Quickshell](http
         ├── NotificationCard.qml             # Shared M3 card (actions, image, critical style, inline reply)
         ├── NotificationCenter.qml           # Top-center Notification Center drawer
         ├── NotificationPopups.qml           # Top-center toast popup stack (ScriptModel + smooth animations)
+        ├── Osd.qml                          # Lower-center click-through M3 OSD pill overlay
         ├── Tray.qml                         # Auto-hiding StatusNotifier system tray
         ├── Volume.qml                       # PipeWire volume chip (click mute, scroll ±5%)
         └── Workspaces.qml                   # Hyprland workspace pill indicators (click/scroll)
 ```
 
-## Getting Started
+## Nix / NixOS / Home Manager Installation
+
+This repository is a Nix flake (`x86_64-linux`) exposing:
+- `packages.x86_64-linux.default` / `packages.x86_64-linux.mactoshell`
+- `nixosModules.default` / `nixosModules.mactoshell`
+- `homeManagerModules.default` / `homeManagerModules.mactoshell`
+
+### 1. Add the flake input
+
+```nix
+# flake.nix
+inputs.mactoshell = {
+  url = "github:<your-user>/<your-repo>"; # or "path:/path/to/shell" for local testing
+  inputs.nixpkgs.follows = "nixpkgs";
+};
+```
+
+### 2. Enable via NixOS or Home Manager
+
+Both modules share the same `programs.mactoshell` options (including `installFonts = true` by default for `roboto` and `material-symbols`, plus optional custom OSD commands):
+
+```nix
+# NixOS:        imports = [ inputs.mactoshell.nixosModules.default ];
+# Home Manager: imports = [ inputs.mactoshell.homeManagerModules.default ];
+
+programs.mactoshell = {
+  enable = true;
+  # installFonts = true; # installs pkgs.roboto and pkgs.material-symbols
+
+  # Optional: override the commands run by `mactoshell osd volume|brightness ...`
+  # osd = {
+  #   volumeUp = "pamixer -i 5";
+  #   volumeDown = "pamixer -d 5";
+  #   volumeMute = "pamixer -t";
+  #   volumeGet = ''echo "$(pamixer --get-volume) $(pamixer --get-mute)"'';
+  #   brightnessUp = "brightnessctl set +5%";
+  #   brightnessDown = "brightnessctl set 5%-";
+  #   brightnessGet = "brightnessctl -m | cut -d, -f4 | tr -d '%'";
+  # };
+};
+```
+
+### 3. Start with Hyprland (`exec-once`) & Keybinds
+
+```ini
+exec-once = mactoshell
+
+# Notifications
+bind = SUPER, N, exec, mactoshell notifications smart
+
+# Volume & Brightness OSD
+bindel = , XF86AudioRaiseVolume,  exec, mactoshell osd volume up
+bindel = , XF86AudioLowerVolume,  exec, mactoshell osd volume down
+bindl  = , XF86AudioMute,         exec, mactoshell osd volume mute
+bindel = , XF86MonBrightnessUp,   exec, mactoshell osd brightness up
+bindel = , XF86MonBrightnessDown, exec, mactoshell osd brightness down
+```
+
+### `mactoshell` CLI Reference
+
+```bash
+# Lifecycle
+mactoshell                    # Start the shell (same as `mactoshell start`)
+mactoshell stop               # Stop the running packaged instance
+mactoshell restart            # Restart in the background
+mactoshell status             # Check whether mactoshell is running
+
+# IPC & Shortcuts
+mactoshell ipc show           # Forward any arguments to `quickshell -p <store> ipc`
+mactoshell theme reload       # Reload matugen palette
+mactoshell notifications smart | toggle | dnd | clear
+
+# OSD (On-Screen Display)
+mactoshell osd volume up | down | mute | show [-- <custom cmd>]
+mactoshell osd brightness up | down | show [-- <custom cmd>]
+mactoshell osd show --icon volume_up --value 65 --label "65%" [--max 100] [--muted]
+mactoshell osd hide
+
+# Info
+mactoshell path               # Print packaged shell & matugen template paths
+mactoshell version            # Print mactoshell & quickshell versions
+```
+
+> **Note:** When using the packaged `mactoshell` binary, the `matugen` template is also installed at `share/matugen/colors-quickshell.json` inside the package (run `mactoshell path` to print its exact store path).
+
+## Getting Started (Local Development)
 
 ### Using `devenv` (recommended for development)
 
@@ -127,6 +222,10 @@ qs -p src ipc show
 
 # Reload matugen color palette manually
 qs -p src ipc call theme reload
+
+# OSD
+qs -p src ipc call osd show volume_up 65 100 "65%" false
+qs -p src ipc call osd hide
 
 # Notifications
 qs -p src ipc call notifications smartAction   # Focus reply -> dismiss -> toggle panel
