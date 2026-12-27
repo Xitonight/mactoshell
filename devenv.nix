@@ -24,21 +24,18 @@ in
     QML_IMPORT_PATH = "${config.devenv.root}/src:${qmlImportDirs}";
   };
 
-  scripts.hello.exec = ''
-    echo hello from $GREET
-  '';
-
-  # https://devenv.sh/basics/
-  enterShell = ''
-    hello         # Run scripts directly
-    git --version # Use packages
+  scripts."shell:run".exec = ''
+    devenv tasks run "shell:run"
   '';
 
   # https://devenv.sh/tasks/
-  # tasks = {
-  #   "myproj:setup".exec = "mytool build";
-  #   "devenv:enterShell".after = [ "myproj:setup" ];
-  # };
+  tasks = {
+    "shell:build" = {
+      exec = "nix build";
+      before = [ "shell:run" ];
+    };
+    "shell:run".exec = "./result/bin/mactoshell";
+  };
 
   # https://devenv.sh/tests/
   enterTest = ''
@@ -57,10 +54,8 @@ in
       enable = true;
       name = "qmlformat";
       description = "Format QML files with qmlformat";
-      entry = "${pkgs.kdePackages.qtdeclarative}/bin/qmlformat -i --semicolon-rule essential";
+      entry = "${pkgs.kdePackages.qtdeclarative}/bin/qmlformat -i";
       files = "\\.qml$";
     };
   };
-
-  # See full reference at https://devenv.sh/reference/options/
 }

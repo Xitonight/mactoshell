@@ -34,6 +34,8 @@ A lightweight, Material Design 3 (M3) desktop shell built with [Quickshell](http
 
 ```text
 .
+├── .editorconfig                            # EditorConfig rules (2-space Nix/sh, 4-space QML, shfmt settings)
+├── .qmlformat.ini                           # qmlformat settings (shared by nvim & pre-commit hook)
 ├── .github/workflows/
 │   ├── ci.yml                               # GitHub Actions CI: nix flake check & nix build
 │   └── release.yml                          # Tag-triggered version check & GitHub Release
