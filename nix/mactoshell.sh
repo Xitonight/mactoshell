@@ -16,7 +16,8 @@ for env_file in "${XDG_CONFIG_HOME:-$HOME/.config}/mactoshell/env" "/etc/mactosh
 done
 
 BOOST_STATE_FILE="${XDG_RUNTIME_DIR:-/tmp}/mactoshell-vol-boost"
-BOOST_TAP_WINDOW_MS=550
+BOOST_MIN_GAP_MS=100
+BOOST_TAP_WINDOW_MS=600
 BOOST_UNLOCK_WINDOW_MS=2000
 BOOST_TAPS_REQUIRED=3
 
@@ -172,6 +173,9 @@ handle_osd_volume() {
             if (( unlocked == 1 && elapsed <= BOOST_UNLOCK_WINDOW_MS )); then
               printf '%s %s %s\n' "$now_ms" "$taps" "1" > "$BOOST_STATE_FILE"
               run_action_cmd "$boost_cmd" "$boost_fallback" "MACTOSHELL_VOLUME_BOOST_UP"
+            elif (( elapsed < BOOST_MIN_GAP_MS )); then
+              # Key repeat (held key): reset timestamp without counting as a deliberate tap
+              printf '%s %s %s\n' "$now_ms" "$taps" "0" > "$BOOST_STATE_FILE"
             elif (( elapsed <= BOOST_TAP_WINDOW_MS )); then
               taps=$(( taps + 1 ))
               if (( taps >= BOOST_TAPS_REQUIRED )); then
