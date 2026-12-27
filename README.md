@@ -88,7 +88,7 @@ inputs.mactoshell = {
 
 ### 2. Enable via NixOS or Home Manager
 
-Both modules share the same `programs.mactoshell` options (including `installFonts = true` by default for `roboto` and `material-symbols`, plus optional custom OSD commands):
+Both modules share the same `programs.mactoshell` options (including `systemd.enable = true` and `installFonts = true` by default for `roboto` and `material-symbols`, plus optional custom OSD commands):
 
 ```nix
 # NixOS:        imports = [ inputs.mactoshell.nixosModules.default ];
@@ -96,7 +96,8 @@ Both modules share the same `programs.mactoshell` options (including `installFon
 
 programs.mactoshell = {
   enable = true;
-  # installFonts = true; # installs pkgs.roboto and pkgs.material-symbols
+  # systemd.enable = true; # runs as systemd user service (auto-restarts on rebuild)
+  # installFonts = true;   # installs pkgs.roboto and pkgs.material-symbols
 
   # Optional: override the commands run by `mactoshell osd volume|brightness ...`
   # osd = {
@@ -111,11 +112,11 @@ programs.mactoshell = {
 };
 ```
 
-### 3. Start with Hyprland (`exec-once`) & Keybinds
+### 3. Hyprland Keybinds
+
+With `systemd.enable = true` (the default), `mactoshell` starts automatically with `graphical-session.target` and restarts on every NixOS / Home Manager rebuild—no `exec-once` needed (if you set `systemd.enable = false`, add `exec-once = mactoshell`).
 
 ```ini
-exec-once = mactoshell
-
 # Notifications
 bind = SUPER, N, exec, mactoshell notifications smart
 
@@ -130,11 +131,12 @@ bindel = , XF86MonBrightnessDown, exec, mactoshell osd brightness down
 ### `mactoshell` CLI Reference
 
 ```bash
-# Lifecycle
+# Lifecycle (delegates to systemd user service when installed)
 mactoshell                    # Start the shell (same as `mactoshell start`)
-mactoshell stop               # Stop the running packaged instance
-mactoshell restart            # Restart in the background
-mactoshell status             # Check whether mactoshell is running
+mactoshell stop               # Stop the running instance / service
+mactoshell restart            # Restart the service (or background instance)
+mactoshell status             # Check service / process status
+mactoshell logs               # Follow systemd user service logs (journalctl)
 
 # IPC & Shortcuts
 mactoshell ipc show           # Forward any arguments to `quickshell -p <store> ipc`
