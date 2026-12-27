@@ -5,7 +5,7 @@ A lightweight, Material Design 3 (M3) desktop shell built with [Quickshell](http
 ## Features
 
 - **Material Design 3 Top Bar (`Bar.qml`):** Full-width solid tonal surface with a subtle top highlight sheen, bottom hairline divider, and click-through concave rounded screen corners (`BarCorner.qml`). Multi-monitor ready via `Quickshell.screens`.
-- **Hyprland Integration:** Navigation-style workspace pills (`Workspaces.qml`) showing occupied, active, focused, and urgent states, plus an auto-hiding focused window title (`ActiveWindow.qml`).
+- **Hyprland Integration:** M3 Expressive connected button group workspace indicator (`Workspaces.qml`) with dynamic inner/outer corner radii, a leading `check` cue on the active capsule, high-contrast urgent styling, and empty dots that reveal their number on hover, plus an auto-hiding focused window title (`ActiveWindow.qml`).
 - **System Status & Media Chips:** Tabular-numeral clock & date (`Clock.qml`), auto-hiding MPRIS now-playing chip with progress fill and animated pulse (`Media.qml`), auto-hiding StatusNotifier system tray (`Tray.qml`), PipeWire volume control with progress fill (`Volume.qml`), and `nmcli` network indicator (`Network.qml`).
 - **Notification System (`Notifications.qml`):**
   - Full `org.freedesktop.Notifications` daemon via `Quickshell.Services.Notifications` (`keepOnReload: true`).
@@ -71,7 +71,7 @@ A lightweight, Material Design 3 (M3) desktop shell built with [Quickshell](http
         ├── Osd.qml                          # Lower-center click-through M3 Expressive slider OSD overlay
         ├── Tray.qml                         # Auto-hiding StatusNotifier system tray
         ├── Volume.qml                       # PipeWire volume chip (click mute, scroll ±5%)
-        └── Workspaces.qml                   # Hyprland workspace pill indicators (click/scroll)
+        └── Workspaces.qml                   # M3 Expressive connected button group for Hyprland workspaces
 ```
 
 ## Nix / NixOS / Home Manager Installation
@@ -194,7 +194,7 @@ The top bar is organized into three zones:
 
 | Zone | Component | Behavior & Controls |
 | --- | --- | --- |
-| **Left** | `Workspaces` | Shows workspaces 1–5 plus any occupied workspaces up to 9. Click pill to switch; scroll wheel cycles `e-1` / `e+1`. |
+| **Left** | `Workspaces` | M3 Expressive connected button group for workspaces 1–5 (plus occupied up to 9). Active morphs to a pill with a `check` cue; occupied link with tight inner corners; urgent uses high-contrast `error`; empty dots reveal their number on hover. Click to switch; scroll wheel cycles `e-1` / `e+1`. |
 | **Left** | `ActiveWindow` | Displays the focused Hyprland window title (elided at 320px). Auto-hides when empty. |
 | **Center** | `Clock` | `HH:mm · ddd, d MMM` with accented hour and tabular numerals. Click to toggle seconds (`HH:mm:ss`). |
 | **Right** | `Media` | Auto-hiding MPRIS chip with progress sweep and 3-bar pulse while playing. **LMB:** play/pause, **RMB:** next track. |

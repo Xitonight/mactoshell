@@ -88,6 +88,18 @@ Singleton {
     readonly property int pillPaddingX: 16
     readonly property int chipHeight: 38
 
+    // --- Workspace Connected Button Group Metrics ---
+    readonly property int wsHeight: 30
+    readonly property int wsTrackPad: 4
+    readonly property int wsGap: 3
+    readonly property int wsInnerRadius: 6
+    readonly property int wsOuterRadius: 15
+    readonly property int wsActiveMinWidth: 46
+    readonly property int wsOccupiedMinWidth: 32
+    readonly property int wsEmptyWidth: 22
+    readonly property int wsEmptyDotSize: 6
+    readonly property int wsAnimDuration: 280
+
     // --- Notification Layout Metrics ---
     readonly property int notifWidth: 440
     readonly property int notifCenterWidth: 460
