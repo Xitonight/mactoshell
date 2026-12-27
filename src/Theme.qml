@@ -1,0 +1,182 @@
+pragma Singleton
+
+import QtQuick
+import Quickshell
+import Quickshell.Io
+
+Singleton {
+    id: root
+
+    // Path written by matugen (see matugen/colors-quickshell.json)
+    readonly property string colorsPath: `${Quickshell.env("HOME")}/.cache/matugen/quickshell-colors.json`
+
+    // --- Material Design 3 Color Roles (Tonal Dark Default Fallback) ---
+    property color background: "#141218"
+    property color on_background: "#E6E0E9"
+
+    property color surface: "#141218"
+    property color surfaceDim: "#141218"
+    property color surfaceBright: "#3B383E"
+    property color surfaceContainerLowest: "#0F0D13"
+    property color surfaceContainerLow: "#1D1B20"
+    property color surfaceContainer: "#211F26"
+    property color surfaceContainerHigh: "#2B2930"
+    property color surfaceContainerHighest: "#36343B"
+
+    property color on_surface: "#E6E0E9"
+    property color on_surface_variant: "#CAC4D0"
+    property color surfaceVariant: "#49454F"
+
+    property color primary: "#D0BCFF"
+    property color on_primary: "#381E72"
+    property color primaryContainer: "#4F378B"
+    property color on_primary_container: "#EADDFF"
+
+    property color secondary: "#CCC2DC"
+    property color on_secondary: "#332D41"
+    property color secondaryContainer: "#4A4458"
+    property color on_secondary_container: "#E8DEF8"
+
+    property color tertiary: "#EFB8C8"
+    property color on_tertiary: "#492532"
+    property color tertiaryContainer: "#633B48"
+    property color on_tertiary_container: "#FFD8E4"
+
+    property color error: "#F2B8B5"
+    property color on_error: "#601410"
+    property color errorContainer: "#8C1D18"
+    property color on_error_container: "#F9DEDC"
+
+    property color outline: "#938F99"
+    property color outlineVariant: "#49454F"
+    property color shadow: "#000000"
+    property color scrim: "#000000"
+
+    // --- Material Design 3 Typography ---
+    readonly property string fontFamily: "Roboto"
+    readonly property string iconFontFamily: "Material Symbols Rounded"
+
+    readonly property int fontSizeTitleSmall: 13
+    readonly property int fontSizeLabelLarge: 12
+    readonly property int fontSizeLabelMedium: 11
+    readonly property int fontSizeLabelSmall: 10
+    readonly property int iconSize: 16
+
+    // --- Material Design 3 Shape Scale ---
+    readonly property int cornerXs: 4
+    readonly property int cornerSm: 8
+    readonly property int cornerMd: 12
+    readonly property int cornerLg: 16
+    readonly property int cornerXl: 28
+    readonly property int cornerFull: 9999
+
+    // --- Material Design 3 Motion & State Layers ---
+    readonly property int animFast: 150
+    readonly property int animNormal: 260
+    readonly property int animColor: 320
+
+    readonly property real stateHover: 0.08
+    readonly property real statePressed: 0.12
+    readonly property real borderAlpha: 0.45
+
+    // --- Bar Layout Metrics ---
+    readonly property int barHeight: 40
+    readonly property int barMarginTop: 0
+    readonly property int barMarginSide: 0
+    readonly property int pillGap: 8
+    readonly property int pillPaddingX: 12
+    readonly property int chipHeight: 30
+
+    // --- Notification Layout Metrics ---
+    readonly property int notifWidth: 380
+    readonly property int notifCenterWidth: 400
+    readonly property int notifCenterMaxHeight: 540
+    readonly property int notifDefaultTimeout: 5000
+    readonly property int notifLowTimeout: 3500
+    readonly property int notifMaxPopups: 4
+    readonly property int notifCoalesceWindow: 5000
+
+    function applyPalette(jsonText) {
+        if (!jsonText || jsonText.trim().length === 0)
+            return;
+
+        try {
+            const p = JSON.parse(jsonText);
+            const keys = [
+                "background", "onBackground",
+                "surface", "surfaceDim", "surfaceBright",
+                "surfaceContainerLowest", "surfaceContainerLow",
+                "surfaceContainer", "surfaceContainerHigh", "surfaceContainerHighest",
+                "onSurface", "onSurfaceVariant", "surfaceVariant",
+                "primary", "onPrimary", "primaryContainer", "onPrimaryContainer",
+                "secondary", "onSecondary", "secondaryContainer", "onSecondaryContainer",
+                "tertiary", "onTertiary", "tertiaryContainer", "onTertiaryContainer",
+                "error", "onError", "errorContainer", "onErrorContainer",
+                "outline", "outlineVariant", "shadow", "scrim"
+            ];
+            const keyMap = {
+                onBackground: "on_background",
+                onSurface: "on_surface",
+                onSurfaceVariant: "on_surface_variant",
+                onPrimary: "on_primary",
+                onPrimaryContainer: "on_primary_container",
+                onSecondary: "on_secondary",
+                onSecondaryContainer: "on_secondary_container",
+                onTertiary: "on_tertiary",
+                onTertiaryContainer: "on_tertiary_container",
+                onError: "on_error",
+                onErrorContainer: "on_error_container"
+            };
+            for (const key of keys) {
+                if (typeof p[key] === "string" && p[key].length > 0) {
+                    const targetKey = keyMap[key] || key;
+                    root[targetKey] = p[key];
+                }
+            }
+        } catch (err) {
+            console.warn("Theme: failed to parse matugen colors:", err);
+        }
+    }
+
+    function reload() {
+        colorsFile.reload();
+    }
+
+    // Automatically watches matugen output file and hot-reloads colors with zero flicker
+    FileView {
+        id: colorsFile
+        path: root.colorsPath
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+        onLoaded: root.applyPalette(text())
+        onLoadFailed: err => {
+            // Silently keep fallback M3 palette if matugen hasn't generated the file yet
+        }
+    }
+
+    // Optional explicit IPC hook: `qs ipc call theme reload`
+    IpcHandler {
+        target: "theme"
+        function reload(): void {
+            root.reload();
+        }
+    }
+
+    // Smooth tonal transitions when wallpaper palette updates
+    Behavior on surfaceContainer { ColorAnimation { duration: root.animColor; easing.type: Easing.OutCubic } }
+    Behavior on surfaceContainerHigh { ColorAnimation { duration: root.animColor; easing.type: Easing.OutCubic } }
+    Behavior on surfaceContainerHighest { ColorAnimation { duration: root.animColor; easing.type: Easing.OutCubic } }
+    Behavior on on_surface { ColorAnimation { duration: root.animColor; easing.type: Easing.OutCubic } }
+    Behavior on on_surface_variant { ColorAnimation { duration: root.animColor; easing.type: Easing.OutCubic } }
+    Behavior on primary { ColorAnimation { duration: root.animColor; easing.type: Easing.OutCubic } }
+    Behavior on on_primary { ColorAnimation { duration: root.animColor; easing.type: Easing.OutCubic } }
+    Behavior on primaryContainer { ColorAnimation { duration: root.animColor; easing.type: Easing.OutCubic } }
+    Behavior on on_primary_container { ColorAnimation { duration: root.animColor; easing.type: Easing.OutCubic } }
+    Behavior on secondaryContainer { ColorAnimation { duration: root.animColor; easing.type: Easing.OutCubic } }
+    Behavior on on_secondary_container { ColorAnimation { duration: root.animColor; easing.type: Easing.OutCubic } }
+    Behavior on outlineVariant { ColorAnimation { duration: root.animColor; easing.type: Easing.OutCubic } }
+    Behavior on error { ColorAnimation { duration: root.animColor; easing.type: Easing.OutCubic } }
+    Behavior on errorContainer { ColorAnimation { duration: root.animColor; easing.type: Easing.OutCubic } }
+    Behavior on on_error_container { ColorAnimation { duration: root.animColor; easing.type: Easing.OutCubic } }
+}
