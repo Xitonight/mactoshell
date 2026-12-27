@@ -88,49 +88,6 @@ Scope {
                 readonly property real inactiveWidth: Math.max(0, sliderW - inactiveLeft)
                 readonly property bool iconInsideActive: activeWidth >= (Theme.osdIconSize + 28)
 
-                // Soft outer shadow helper (layered translucent rects, zero shader deps)
-                component SoftShadow: Item {
-                    id: shadowRoot
-                    property real topLeftR: 0
-                    property real topRightR: 0
-                    property real bottomLeftR: 0
-                    property real bottomRightR: 0
-
-                    Rectangle {
-                        anchors.fill: parent
-                        anchors.margins: -6
-                        anchors.topMargin: -3
-                        anchors.bottomMargin: -9
-                        topLeftRadius: Math.min(shadowRoot.topLeftR + 6, width / 2)
-                        topRightRadius: Math.min(shadowRoot.topRightR + 6, width / 2)
-                        bottomLeftRadius: Math.min(shadowRoot.bottomLeftR + 6, width / 2)
-                        bottomRightRadius: Math.min(shadowRoot.bottomRightR + 6, width / 2)
-                        color: Qt.rgba(Theme.shadow.r, Theme.shadow.g, Theme.shadow.b, 0.14)
-                    }
-                    Rectangle {
-                        anchors.fill: parent
-                        anchors.margins: -3
-                        anchors.topMargin: -1
-                        anchors.bottomMargin: -5
-                        topLeftRadius: Math.min(shadowRoot.topLeftR + 3, width / 2)
-                        topRightRadius: Math.min(shadowRoot.topRightR + 3, width / 2)
-                        bottomLeftRadius: Math.min(shadowRoot.bottomLeftR + 3, width / 2)
-                        bottomRightRadius: Math.min(shadowRoot.bottomRightR + 3, width / 2)
-                        color: Qt.rgba(Theme.shadow.r, Theme.shadow.g, Theme.shadow.b, 0.18)
-                    }
-                    Rectangle {
-                        anchors.fill: parent
-                        anchors.margins: -1
-                        anchors.topMargin: 0
-                        anchors.bottomMargin: -2
-                        topLeftRadius: Math.min(shadowRoot.topLeftR + 1, width / 2)
-                        topRightRadius: Math.min(shadowRoot.topRightR + 1, width / 2)
-                        bottomLeftRadius: Math.min(shadowRoot.bottomLeftR + 1, width / 2)
-                        bottomRightRadius: Math.min(shadowRoot.bottomRightR + 1, width / 2)
-                        color: Qt.rgba(Theme.shadow.r, Theme.shadow.g, Theme.shadow.b, 0.20)
-                    }
-                }
-
                 // Floating M3 value indicator pill above the handle
                 Item {
                     id: valueIndicatorWrap
@@ -174,10 +131,14 @@ Scope {
                             font.family: Theme.fontFamily
                             font.pixelSize: Theme.fontSizeLabelLarge
                             font.weight: Font.Medium
-                            font.features: ({ "tnum": 1 })
+                            font.features: ({
+                                    "tnum": 1
+                                })
 
                             Behavior on color {
-                                ColorAnimation { duration: Theme.animFast }
+                                ColorAnimation {
+                                    duration: Theme.animFast
+                                }
                             }
                         }
                     }
@@ -315,10 +276,14 @@ Scope {
                             opacity: osdRoot.inactiveWidth > 26 ? 1 : 0
 
                             Behavior on opacity {
-                                NumberAnimation { duration: Theme.animFast }
+                                NumberAnimation {
+                                    duration: Theme.animFast
+                                }
                             }
                             Behavior on color {
-                                ColorAnimation { duration: Theme.animFast }
+                                ColorAnimation {
+                                    duration: Theme.animFast
+                                }
                             }
                         }
                     }
@@ -331,9 +296,7 @@ Scope {
                         font.pixelSize: Theme.osdIconSize
                         anchors.verticalCenter: parent.verticalCenter
                         x: osdRoot.iconInsideActive ? 16 : (osdRoot.inactiveLeft + 16)
-                        color: osdRoot.iconInsideActive
-                            ? (Osd.muted ? Theme.on_error : Theme.on_primary)
-                            : (Osd.muted ? Theme.on_error_container : Theme.on_secondary_container)
+                        color: osdRoot.iconInsideActive ? (Osd.muted ? Theme.on_error : Theme.on_primary) : (Osd.muted ? Theme.on_error_container : Theme.on_secondary_container)
 
                         Behavior on color {
                             ColorAnimation {
@@ -344,6 +307,49 @@ Scope {
                     }
                 }
             }
+        }
+    }
+
+    // Soft outer shadow helper (layered translucent rects, zero shader deps)
+    component SoftShadow: Item {
+        id: shadowRoot
+        property real topLeftR: 0
+        property real topRightR: 0
+        property real bottomLeftR: 0
+        property real bottomRightR: 0
+
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: -6
+            anchors.topMargin: -3
+            anchors.bottomMargin: -9
+            topLeftRadius: Math.min(shadowRoot.topLeftR + 6, width / 2)
+            topRightRadius: Math.min(shadowRoot.topRightR + 6, width / 2)
+            bottomLeftRadius: Math.min(shadowRoot.bottomLeftR + 6, width / 2)
+            bottomRightRadius: Math.min(shadowRoot.bottomRightR + 6, width / 2)
+            color: Qt.rgba(Theme.shadow.r, Theme.shadow.g, Theme.shadow.b, 0.14)
+        }
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: -3
+            anchors.topMargin: -1
+            anchors.bottomMargin: -5
+            topLeftRadius: Math.min(shadowRoot.topLeftR + 3, width / 2)
+            topRightRadius: Math.min(shadowRoot.topRightR + 3, width / 2)
+            bottomLeftRadius: Math.min(shadowRoot.bottomLeftR + 3, width / 2)
+            bottomRightRadius: Math.min(shadowRoot.bottomRightR + 3, width / 2)
+            color: Qt.rgba(Theme.shadow.r, Theme.shadow.g, Theme.shadow.b, 0.18)
+        }
+        Rectangle {
+            anchors.fill: parent
+            anchors.margins: -1
+            anchors.topMargin: 0
+            anchors.bottomMargin: -2
+            topLeftRadius: Math.min(shadowRoot.topLeftR + 1, width / 2)
+            topRightRadius: Math.min(shadowRoot.topRightR + 1, width / 2)
+            bottomLeftRadius: Math.min(shadowRoot.bottomLeftR + 1, width / 2)
+            bottomRightRadius: Math.min(shadowRoot.bottomRightR + 1, width / 2)
+            color: Qt.rgba(Theme.shadow.r, Theme.shadow.g, Theme.shadow.b, 0.20)
         }
     }
 }
