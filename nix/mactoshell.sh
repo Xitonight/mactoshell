@@ -6,6 +6,20 @@ SHARE_DIR="@shareDir@"
 VERSION="@version@"
 PROC_PATTERN="^${QUICKSHELL} -p ${SHARE_DIR}"
 
+# Load NixOS / Home Manager generated env files immediately (no re-login required).
+# Existing environment variables always take precedence over config files.
+for env_file in "${XDG_CONFIG_HOME:-$HOME/.config}/mactoshell/env" "/etc/mactoshell/env"; do
+  if [[ -r "$env_file" ]]; then
+    # shellcheck source=/dev/null
+    source "$env_file"
+  fi
+done
+
+BOOST_STATE_FILE="${XDG_RUNTIME_DIR:-/tmp}/mactoshell-vol-boost"
+BOOST_TAP_WINDOW_MS=550
+BOOST_UNLOCK_WINDOW_MS=2000
+BOOST_TAPS_REQUIRED=3
+
 usage() {
   cat <<EOF
 mactoshell ${VERSION} — Material Design 3 Quickshell desktop shell
@@ -29,7 +43,9 @@ IPC & Shortcuts:
 OSD:
   osd volume <up|down|mute|show> [-- <cmd...>]
                               Run volume command (configurable via MACTOSHELL_VOLUME_*
-                              or inline '-- <cmd...>'), probe level, and show OSD
+                              or inline '-- <cmd...>'), probe level, and show OSD.
+                              Soft-caps at 100%; triple-tap at 100% unlocks boost via
+                              MACTOSHELL_VOLUME_BOOST_UP (default: wpctl -l 1.5).
   osd brightness <up|down|show> [-- <cmd...>]
                               Run brightness command (configurable via MACTOSHELL_BRIGHTNESS_*
                               or inline '-- <cmd...>'), probe level, and show OSD
@@ -121,13 +137,57 @@ handle_osd_volume() {
   else
     case "$action" in
       up)
-        if [[ -n "${MACTOSHELL_VOLUME_UP:-}" ]]; then
-          run_action_cmd "$MACTOSHELL_VOLUME_UP" "" "MACTOSHELL_VOLUME_UP"
+        local cur_pct=0 cur_muted=0
+        read -r cur_pct cur_muted < <(read_volume)
+        cur_pct="${cur_pct:-0}"
+
+        if (( cur_pct < 100 )); then
+          rm -f "$BOOST_STATE_FILE"
+          if [[ -n "${MACTOSHELL_VOLUME_UP:-}" ]]; then
+            run_action_cmd "$MACTOSHELL_VOLUME_UP" "" "MACTOSHELL_VOLUME_UP"
+          else
+            run_action_cmd "wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+" "wpctl" "MACTOSHELL_VOLUME_UP"
+          fi
         else
-          run_action_cmd "wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+" "wpctl" "MACTOSHELL_VOLUME_UP"
+          # At or above 100%: require rapid triple-tap to unlock boost command
+          local boost_cmd="" boost_fallback=""
+          if [[ -n "${MACTOSHELL_VOLUME_BOOST_UP:-}" ]]; then
+            boost_cmd="$MACTOSHELL_VOLUME_BOOST_UP"
+          elif [[ -z "${MACTOSHELL_VOLUME_UP:-}" ]]; then
+            boost_cmd="wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+"
+            boost_fallback="wpctl"
+          fi
+
+          if [[ -n "$boost_cmd" ]]; then
+            local now_ms last_ms=0 taps=0 unlocked=0
+            now_ms="$(date +%s%3N)"
+            if [[ -r "$BOOST_STATE_FILE" ]]; then
+              read -r last_ms taps unlocked < "$BOOST_STATE_FILE" || true
+              last_ms="${last_ms:-0}"
+              taps="${taps:-0}"
+              unlocked="${unlocked:-0}"
+            fi
+
+            local elapsed=$(( now_ms - last_ms ))
+            if (( unlocked == 1 && elapsed <= BOOST_UNLOCK_WINDOW_MS )); then
+              printf '%s %s %s\n' "$now_ms" "$taps" "1" > "$BOOST_STATE_FILE"
+              run_action_cmd "$boost_cmd" "$boost_fallback" "MACTOSHELL_VOLUME_BOOST_UP"
+            elif (( elapsed <= BOOST_TAP_WINDOW_MS )); then
+              taps=$(( taps + 1 ))
+              if (( taps >= BOOST_TAPS_REQUIRED )); then
+                printf '%s %s %s\n' "$now_ms" "$taps" "1" > "$BOOST_STATE_FILE"
+                run_action_cmd "$boost_cmd" "$boost_fallback" "MACTOSHELL_VOLUME_BOOST_UP"
+              else
+                printf '%s %s %s\n' "$now_ms" "$taps" "0" > "$BOOST_STATE_FILE"
+              fi
+            else
+              printf '%s %s %s\n' "$now_ms" "1" "0" > "$BOOST_STATE_FILE"
+            fi
+          fi
         fi
         ;;
       down)
+        rm -f "$BOOST_STATE_FILE"
         if [[ -n "${MACTOSHELL_VOLUME_DOWN:-}" ]]; then
           run_action_cmd "$MACTOSHELL_VOLUME_DOWN" "" "MACTOSHELL_VOLUME_DOWN"
         else
@@ -135,6 +195,7 @@ handle_osd_volume() {
         fi
         ;;
       mute)
+        rm -f "$BOOST_STATE_FILE"
         if [[ -n "${MACTOSHELL_VOLUME_MUTE:-}" ]]; then
           run_action_cmd "$MACTOSHELL_VOLUME_MUTE" "" "MACTOSHELL_VOLUME_MUTE"
         else

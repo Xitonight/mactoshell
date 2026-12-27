@@ -9,6 +9,7 @@ let
   cfg = config.programs.mactoshell;
   osdVars = lib.filterAttrs (_: v: v != null) {
     MACTOSHELL_VOLUME_UP = cfg.osd.volumeUp;
+    MACTOSHELL_VOLUME_BOOST_UP = cfg.osd.volumeBoostUp;
     MACTOSHELL_VOLUME_DOWN = cfg.osd.volumeDown;
     MACTOSHELL_VOLUME_MUTE = cfg.osd.volumeMute;
     MACTOSHELL_VOLUME_GET = cfg.osd.volumeGet;
@@ -16,6 +17,9 @@ let
     MACTOSHELL_BRIGHTNESS_DOWN = cfg.osd.brightnessDown;
     MACTOSHELL_BRIGHTNESS_GET = cfg.osd.brightnessGet;
   };
+  osdEnvText = lib.concatStringsSep "\n" (
+    lib.mapAttrsToList (k: v: ''${k}="''${${k}:-${lib.escape [ "\\" "\"" "$" "`" ] v}}"'') osdVars
+  ) + "\n";
 in
 {
   options.programs.mactoshell = {
@@ -52,7 +56,14 @@ in
         type = lib.types.nullOr lib.types.str;
         default = null;
         example = "pamixer -i 5";
-        description = "Custom shell command run by `mactoshell osd volume up`.";
+        description = "Custom shell command run by `mactoshell osd volume up` below 100%.";
+      };
+
+      volumeBoostUp = lib.mkOption {
+        type = lib.types.nullOr lib.types.str;
+        default = null;
+        example = "wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+";
+        description = "Optional shell command run when triple-tapping volume up at 100% to boost past 100%.";
       };
 
       volumeDown = lib.mkOption {
@@ -107,7 +118,9 @@ in
       pkgs.material-symbols
     ];
 
-    environment.sessionVariables = lib.mkIf (osdVars != { }) osdVars;
+    environment.etc."mactoshell/env" = lib.mkIf (osdVars != { }) {
+      text = osdEnvText;
+    };
 
     systemd.user.services.mactoshell = lib.mkIf cfg.systemd.enable {
       description = "mactoshell Material Design 3 Quickshell desktop shell";
