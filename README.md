@@ -38,7 +38,10 @@ A lightweight, Material Design 3 (M3) desktop shell built with [Quickshell](http
 ├── .qmlformat.ini                           # qmlformat settings (shared by nvim & pre-commit hook)
 ├── .github/workflows/
 │   ├── ci.yml                               # GitHub Actions CI: nix flake check & nix build
-│   └── release.yml                          # Tag-triggered version check & GitHub Release
+│   ├── release-please.yml                   # Automated Release PR, version bump, changelog & tag
+│   └── release.yml                          # Manual tag-triggered version check & GitHub Release
+├── release-please-config.json               # Release Please config (updates nix/package.nix)
+├── .release-please-manifest.json            # Release Please current version state
 ├── AGENTS.md                                # Orientation guide for AI agents
 ├── LICENSE                                  # Apache License 2.0
 ├── flake.nix / flake.lock                   # Nix flake (x86_64-linux package, NixOS & HM modules)
@@ -282,22 +285,19 @@ Releases use [Semantic Versioning](https://semver.org/) git tags (`vMAJOR.MINOR.
 - **Minor (`0.2.0`):** New features (backwards-compatible `programs.mactoshell` options)
 - **Major (`1.0.0+`):** Stable API / breaking changes
 
-### Cutting a Release
+### Automated Releases (Release Please)
 
-```bash
-# 1. Bump `version` in nix/package.nix and commit
-git add nix/package.nix
-git commit -m "chore: release v0.2.0"
+Releases are automated via [Release Please](https://github.com/googleapis/release-please):
 
-# 2. Tag and push
-git tag -a v0.2.0 -m "v0.2.0: short summary"
-git push origin main --tags
-```
+1. Push Conventional Commits (`fix:`, `feat:`, `feat!:`) to `main` as usual.
+2. Release Please automatically opens (or updates) a **Release PR** with the calculated version bump, updated `nix/package.nix`, updated `.release-please-manifest.json`, and generated `CHANGELOG.md`.
+3. When you are ready to release, **merge the Release PR**. Release Please creates the `vX.Y.Z` tag and publishes the GitHub Release automatically.
 
 ### GitHub Actions Workflows
 
 - **[`.github/workflows/ci.yml`](.github/workflows/ci.yml):** Runs `nix flake check` and `nix build` on every push to `main`, every pull request, and manual dispatch.
-- **[`.github/workflows/release.yml`](.github/workflows/release.yml):** Triggered by pushing a `v*` tag. Verifies the tag matches `version` in `nix/package.nix`, runs `nix flake check` and `nix build`, and automatically creates a GitHub Release with generated release notes.
+- **[`.github/workflows/release-please.yml`](.github/workflows/release-please.yml):** Runs on every push to `main` to manage the Release PR and publish releases when merged.
+- **[`.github/workflows/release.yml`](.github/workflows/release.yml):** Kept for manual `v*` tag pushes. Verifies the tag matches `version` in `nix/package.nix`, runs `nix flake check` and `nix build`, and creates a GitHub Release.
 
 ## License
 
