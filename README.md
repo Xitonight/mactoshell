@@ -34,6 +34,9 @@ A lightweight, Material Design 3 (M3) desktop shell built with [Quickshell](http
 
 ```text
 .
+├── .github/workflows/
+│   ├── ci.yml                               # GitHub Actions CI: nix flake check & nix build
+│   └── release.yml                          # Tag-triggered version check & GitHub Release
 ├── AGENTS.md                                # Orientation guide for AI agents
 ├── LICENSE                                  # Apache License 2.0
 ├── flake.nix / flake.lock                   # Nix flake (x86_64-linux package, NixOS & HM modules)
@@ -81,7 +84,10 @@ This repository is a Nix flake (`x86_64-linux`) exposing:
 ```nix
 # flake.nix
 inputs.mactoshell = {
-  url = "github:<your-user>/<your-repo>"; # or "path:/path/to/shell" for local testing
+  # Track main (rolling):
+  url = "github:Xitonight/mactoshell";
+  # Or pin a tagged release (stable):
+  # url = "github:Xitonight/mactoshell/v0.1.0";
   inputs.nixpkgs.follows = "nixpkgs";
 };
 ```
@@ -265,6 +271,31 @@ When `matugen` writes the file, colors transition smoothly over `320ms` (`Theme.
 - **Qt 6.12 property naming:** Never declare a QML property starting with `on` followed by an uppercase letter (e.g., `onSurface`, `onError`), as Qt 6.12 parses it as a signal handler. `Theme.qml` uses `snake_case` (`on_surface`, `on_error`, etc.) and maps camelCase JSON keys automatically inside `applyPalette()`.
 - **Fonts:** Icons use `Material Symbols Rounded` ligature strings (e.g., `"volume_up"`, `"wifi"`, `"notifications"`), not Nerd Font codepoints. After installing or updating system fonts, restart Quickshell rather than relying on hot-reload so fontconfig changes take effect.
 - **Wayland layer-shell:** `NotificationPopups.qml` includes a transparent `surfacePad` (`12px`) so rounded borders never clip during resize. Keyboard focus stays `WlrKeyboardFocus.None` except while the Notification Center is open or an inline reply input is focused (`WlrKeyboardFocus.OnDemand`).
+
+## Releases & CI
+
+Releases use [Semantic Versioning](https://semver.org/) git tags (`vMAJOR.MINOR.PATCH`) matching `version` in [`nix/package.nix`](nix/package.nix):
+
+- **Patch (`0.1.x`):** Bug fixes
+- **Minor (`0.2.0`):** New features (backwards-compatible `programs.mactoshell` options)
+- **Major (`1.0.0+`):** Stable API / breaking changes
+
+### Cutting a Release
+
+```bash
+# 1. Bump `version` in nix/package.nix and commit
+git add nix/package.nix
+git commit -m "chore: release v0.2.0"
+
+# 2. Tag and push
+git tag -a v0.2.0 -m "v0.2.0: short summary"
+git push origin main --tags
+```
+
+### GitHub Actions Workflows
+
+- **[`.github/workflows/ci.yml`](.github/workflows/ci.yml):** Runs `nix flake check` and `nix build` on every push to `main`, every pull request, and manual dispatch.
+- **[`.github/workflows/release.yml`](.github/workflows/release.yml):** Triggered by pushing a `v*` tag. Verifies the tag matches `version` in `nix/package.nix`, runs `nix flake check` and `nix build`, and automatically creates a GitHub Release with generated release notes.
 
 ## License
 
