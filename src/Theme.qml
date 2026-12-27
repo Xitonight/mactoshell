@@ -101,12 +101,21 @@ Singleton {
     readonly property int notifMaxPopups: 4
     readonly property int notifCoalesceWindow: 5000
 
-    // --- OSD Layout Metrics ---
-    readonly property int osdWidth: 252
-    readonly property int osdHeight: 48
+    // --- OSD Layout Metrics (M3 Expressive Large Slider) ---
+    readonly property int osdWidth: 340
+    readonly property int osdHeight: 56
     readonly property int osdBottomMargin: 48
     readonly property int osdTimeout: 1500
-    readonly property int osdTrackHeight: 6
+    readonly property int osdTrackHeight: 56
+    readonly property int osdHandleWidth: 4
+    readonly property int osdHandleHeight: 68
+    readonly property int osdTrackGap: 6
+    readonly property int osdTrackOuterRadius: 16
+    readonly property int osdTrackInnerRadius: 2
+    readonly property int osdStopIndicatorSize: 5
+    readonly property int osdIconSize: 26
+    readonly property int osdIndicatorHeight: 36
+    readonly property int osdIndicatorGap: 10
 
     function applyPalette(jsonText) {
         if (!jsonText || jsonText.trim().length === 0)

@@ -14,7 +14,7 @@ A lightweight, Material Design 3 (M3) desktop shell built with [Quickshell](http
   - Automatic coalescing for repetitive notifications using synchronous hints (`x-canonical-private-synchronous`, `synchronous`) or matching `appName + summary` within a configurable window (`5000ms`).
   - Do Not Disturb (DND) mode that suppresses popups while still recording history.
   - Smart `Super + N` IPC action (`smartAction`): focus inline reply → dismiss → toggle Notification Center.
-- **On-Screen Display (`Osd.qml`):** Click-through lower-center floating M3 pill with animated progress track, icon, and tabular percentage for volume, brightness, or custom values—triggered via `mactoshell osd` with configurable backend commands.
+- **On-Screen Display (`Osd.qml`):** Click-through lower-center Material Design 3 Expressive Large slider with a split rounded track, vertical pill handle, inset icon, trailing stop indicator dot, outer drop shadow, and floating value indicator bubble for volume, brightness, or custom values—triggered via `mactoshell osd` with configurable backend commands.
 - **Nix Packaging & `mactoshell` CLI (`flake.nix`, `nix/`):** Reproducible `x86_64-linux` Nix flake exporting the `mactoshell` package/CLI, NixOS module, and Home Manager module.
 - **Live Dynamic Theming (`Theme.qml`):** Watches `~/.cache/matugen/quickshell-colors.json` and smoothly animates M3 color tokens whenever your wallpaper palette updates—with a built-in M3 dark fallback palette if the file is absent.
 
@@ -66,7 +66,7 @@ A lightweight, Material Design 3 (M3) desktop shell built with [Quickshell](http
         ├── NotificationCard.qml             # Shared M3 card (actions, image, critical style, inline reply)
         ├── NotificationCenter.qml           # Top-center Notification Center drawer
         ├── NotificationPopups.qml           # Top-center toast popup stack (ScriptModel + smooth animations)
-        ├── Osd.qml                          # Lower-center click-through M3 OSD pill overlay
+        ├── Osd.qml                          # Lower-center click-through M3 Expressive slider OSD overlay
         ├── Tray.qml                         # Auto-hiding StatusNotifier system tray
         ├── Volume.qml                       # PipeWire volume chip (click mute, scroll ±5%)
         └── Workspaces.qml                   # Hyprland workspace pill indicators (click/scroll)
