@@ -1,0 +1,387 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+QUICKSHELL="@quickshell@"
+SHARE_DIR="@shareDir@"
+VERSION="@version@"
+PROC_PATTERN="^${QUICKSHELL} -p ${SHARE_DIR}"
+
+usage() {
+  cat <<EOF
+mactoshell ${VERSION} — Material Design 3 Quickshell desktop shell
+
+Usage:
+  mactoshell [command] [args...]
+
+Lifecycle:
+  start                       Start mactoshell (default if no command is given)
+  stop                        Stop the running mactoshell instance
+  restart                     Restart mactoshell in the background
+  status                      Check whether mactoshell is running
+
+IPC & Shortcuts:
+  ipc <args...>               Forward arguments to 'quickshell -p <shell> ipc'
+  theme reload                Reload the matugen color palette
+  notifications <cmd>         Shorthand for notification IPC:
+                                smart | toggle | dnd | clear
+
+OSD:
+  osd volume <up|down|mute|show> [-- <cmd...>]
+                              Run volume command (configurable via MACTOSHELL_VOLUME_*
+                              or inline '-- <cmd...>'), probe level, and show OSD
+  osd brightness <up|down|show> [-- <cmd...>]
+                              Run brightness command (configurable via MACTOSHELL_BRIGHTNESS_*
+                              or inline '-- <cmd...>'), probe level, and show OSD
+  osd show [options]          Display a custom OSD pill directly:
+                                --icon <ligature>   Material Symbols icon (default: tune)
+                                --value <number>    Current value (default: 0)
+                                --max <number>      Max value for progress bar (default: 100)
+                                --label <text>      Label text (default: "<value>%" or "Mute")
+                                --muted             Use muted/error styling
+  osd hide                    Hide the OSD pill immediately
+
+Info:
+  path                        Print packaged shell & matugen template paths
+  version, -v, --version      Show mactoshell and quickshell versions
+  help, -h, --help            Show this help message
+EOF
+}
+
+ipc_call() {
+  "$QUICKSHELL" -p "$SHARE_DIR" ipc call "$@"
+}
+
+read_volume() {
+  if [[ -n "${MACTOSHELL_VOLUME_GET:-}" ]]; then
+    bash -c "$MACTOSHELL_VOLUME_GET"
+    return
+  fi
+  if ! command -v wpctl >/dev/null 2>&1; then
+    echo "mactoshell: 'wpctl' not found. Install wireplumber or set MACTOSHELL_VOLUME_GET." >&2
+    exit 1
+  fi
+  wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '{
+    pct = int(($2 * 100) + 0.5)
+    muted = ($0 ~ /\[MUTED\]/) ? 1 : 0
+    print pct, muted
+  }'
+}
+
+read_brightness() {
+  if [[ -n "${MACTOSHELL_BRIGHTNESS_GET:-}" ]]; then
+    bash -c "$MACTOSHELL_BRIGHTNESS_GET"
+    return
+  fi
+  if ! command -v brightnessctl >/dev/null 2>&1; then
+    echo "mactoshell: 'brightnessctl' not found. Install brightnessctl or set MACTOSHELL_BRIGHTNESS_GET." >&2
+    exit 1
+  fi
+  brightnessctl -m | awk -F',' '{ gsub(/%/, "", $4); print int($4 + 0.5) }'
+}
+
+run_action_cmd() {
+  local cmd_str="$1"
+  local fallback_bin="$2"
+  local env_name="$3"
+
+  if [[ -z "$cmd_str" ]]; then
+    echo "mactoshell: empty command for ${env_name}" >&2
+    exit 1
+  fi
+
+  # Check default binary availability only when using built-in defaults
+  if [[ -n "$fallback_bin" ]] && ! command -v "$fallback_bin" >/dev/null 2>&1; then
+    echo "mactoshell: '${fallback_bin}' not found. Install it or set ${env_name}." >&2
+    exit 1
+  fi
+
+  bash -c "$cmd_str"
+}
+
+handle_osd_volume() {
+  local action="${1:-show}"
+  if [[ $# -gt 0 ]]; then
+    shift
+  fi
+
+  if [[ "$action" == "--" ]]; then
+    if [[ $# -eq 0 ]]; then
+      echo "mactoshell: missing command after '--'" >&2
+      exit 1
+    fi
+    "$@"
+  elif [[ "${1:-}" == "--" ]]; then
+    shift
+    if [[ $# -eq 0 ]]; then
+      echo "mactoshell: missing command after '--'" >&2
+      exit 1
+    fi
+    "$@"
+  else
+    case "$action" in
+      up)
+        if [[ -n "${MACTOSHELL_VOLUME_UP:-}" ]]; then
+          run_action_cmd "$MACTOSHELL_VOLUME_UP" "" "MACTOSHELL_VOLUME_UP"
+        else
+          run_action_cmd "wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+" "wpctl" "MACTOSHELL_VOLUME_UP"
+        fi
+        ;;
+      down)
+        if [[ -n "${MACTOSHELL_VOLUME_DOWN:-}" ]]; then
+          run_action_cmd "$MACTOSHELL_VOLUME_DOWN" "" "MACTOSHELL_VOLUME_DOWN"
+        else
+          run_action_cmd "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-" "wpctl" "MACTOSHELL_VOLUME_DOWN"
+        fi
+        ;;
+      mute)
+        if [[ -n "${MACTOSHELL_VOLUME_MUTE:-}" ]]; then
+          run_action_cmd "$MACTOSHELL_VOLUME_MUTE" "" "MACTOSHELL_VOLUME_MUTE"
+        else
+          run_action_cmd "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle" "wpctl" "MACTOSHELL_VOLUME_MUTE"
+        fi
+        ;;
+      show)
+        ;;
+      *)
+        echo "Unknown osd volume action: $action" >&2
+        usage
+        exit 1
+        ;;
+    esac
+  fi
+
+  local pct muted_num muted_bool icon label
+  read -r pct muted_num < <(read_volume)
+  pct="${pct:-0}"
+  muted_num="${muted_num:-0}"
+
+  if [[ "$muted_num" == "1" || "$muted_num" == "true" ]]; then
+    muted_bool="true"
+    icon="volume_off"
+    label="Mute"
+  else
+    muted_bool="false"
+    label="${pct}%"
+    if (( pct <= 0 )); then
+      icon="volume_off"
+    elif (( pct < 33 )); then
+      icon="volume_mute"
+    elif (( pct < 66 )); then
+      icon="volume_down"
+    else
+      icon="volume_up"
+    fi
+  fi
+
+  ipc_call osd show "$icon" "$pct" "100" "$label" "$muted_bool"
+}
+
+handle_osd_brightness() {
+  local action="${1:-show}"
+  if [[ $# -gt 0 ]]; then
+    shift
+  fi
+
+  if [[ "$action" == "--" ]]; then
+    if [[ $# -eq 0 ]]; then
+      echo "mactoshell: missing command after '--'" >&2
+      exit 1
+    fi
+    "$@"
+  elif [[ "${1:-}" == "--" ]]; then
+    shift
+    if [[ $# -eq 0 ]]; then
+      echo "mactoshell: missing command after '--'" >&2
+      exit 1
+    fi
+    "$@"
+  else
+    case "$action" in
+      up)
+        if [[ -n "${MACTOSHELL_BRIGHTNESS_UP:-}" ]]; then
+          run_action_cmd "$MACTOSHELL_BRIGHTNESS_UP" "" "MACTOSHELL_BRIGHTNESS_UP"
+        else
+          run_action_cmd "brightnessctl set +5%" "brightnessctl" "MACTOSHELL_BRIGHTNESS_UP"
+        fi
+        ;;
+      down)
+        if [[ -n "${MACTOSHELL_BRIGHTNESS_DOWN:-}" ]]; then
+          run_action_cmd "$MACTOSHELL_BRIGHTNESS_DOWN" "" "MACTOSHELL_BRIGHTNESS_DOWN"
+        else
+          run_action_cmd "brightnessctl set 5%-" "brightnessctl" "MACTOSHELL_BRIGHTNESS_DOWN"
+        fi
+        ;;
+      show)
+        ;;
+      *)
+        echo "Unknown osd brightness action: $action" >&2
+        usage
+        exit 1
+        ;;
+    esac
+  fi
+
+  local pct icon
+  read -r pct < <(read_brightness)
+  pct="${pct:-0}"
+
+  if (( pct < 33 )); then
+    icon="brightness_low"
+  elif (( pct < 66 )); then
+    icon="brightness_medium"
+  else
+    icon="brightness_high"
+  fi
+
+  ipc_call osd show "$icon" "$pct" "100" "${pct}%" "false"
+}
+
+handle_osd_show() {
+  local icon="tune"
+  local value="0"
+  local max="100"
+  local label=""
+  local muted="false"
+
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --icon)
+        icon="${2:?Missing value for --icon}"
+        shift 2
+        ;;
+      --value)
+        value="${2:?Missing value for --value}"
+        shift 2
+        ;;
+      --max)
+        max="${2:?Missing value for --max}"
+        shift 2
+        ;;
+      --label)
+        label="${2:?Missing value for --label}"
+        shift 2
+        ;;
+      --muted)
+        muted="true"
+        shift
+        ;;
+      *)
+        echo "Unknown option for 'osd show': $1" >&2
+        usage
+        exit 1
+        ;;
+    esac
+  done
+
+  if [[ -z "$label" ]]; then
+    if [[ "$muted" == "true" ]]; then
+      label="Mute"
+    else
+      label="${value}%"
+    fi
+  fi
+
+  ipc_call osd show "$icon" "$value" "$max" "$label" "$muted"
+}
+
+handle_osd() {
+  local sub="${1:-help}"
+  if [[ $# -gt 0 ]]; then
+    shift
+  fi
+
+  case "$sub" in
+    volume|vol)
+      handle_osd_volume "$@"
+      ;;
+    brightness|bright)
+      handle_osd_brightness "$@"
+      ;;
+    show)
+      handle_osd_show "$@"
+      ;;
+    hide)
+      ipc_call osd hide
+      ;;
+    help|-h|--help)
+      usage
+      ;;
+    *)
+      echo "Unknown osd subcommand: $sub" >&2
+      usage
+      exit 1
+      ;;
+  esac
+}
+
+cmd="${1:-start}"
+if [[ $# -gt 0 ]]; then
+  shift
+fi
+
+case "$cmd" in
+  start)
+    exec "$QUICKSHELL" -p "$SHARE_DIR" "$@"
+    ;;
+  stop)
+    if pgrep -f "$PROC_PATTERN" >/dev/null 2>&1; then
+      pkill -f "$PROC_PATTERN"
+    else
+      echo "mactoshell is not running" >&2
+      exit 1
+    fi
+    ;;
+  restart)
+    pkill -f "$PROC_PATTERN" >/dev/null 2>&1 || true
+    sleep 0.2
+    nohup "$QUICKSHELL" -p "$SHARE_DIR" "$@" >/dev/null 2>&1 &
+    disown
+    ;;
+  status)
+    if pgrep -f "$PROC_PATTERN" >/dev/null 2>&1; then
+      echo "mactoshell is running"
+    else
+      echo "mactoshell is not running" >&2
+      exit 1
+    fi
+    ;;
+  ipc)
+    exec "$QUICKSHELL" -p "$SHARE_DIR" ipc "$@"
+    ;;
+  theme)
+    sub="${1:-reload}"
+    case "$sub" in
+      reload) exec "$QUICKSHELL" -p "$SHARE_DIR" ipc call theme reload ;;
+      *) echo "Unknown theme subcommand: $sub" >&2; usage; exit 1 ;;
+    esac
+    ;;
+  notifications|notif)
+    sub="${1:-smart}"
+    case "$sub" in
+      smart|smartAction) exec "$QUICKSHELL" -p "$SHARE_DIR" ipc call notifications smartAction ;;
+      toggle|togglePanel) exec "$QUICKSHELL" -p "$SHARE_DIR" ipc call notifications togglePanel ;;
+      dnd|toggleDnd) exec "$QUICKSHELL" -p "$SHARE_DIR" ipc call notifications toggleDnd ;;
+      clear|clearAll) exec "$QUICKSHELL" -p "$SHARE_DIR" ipc call notifications clearAll ;;
+      *) echo "Unknown notifications subcommand: $sub" >&2; usage; exit 1 ;;
+    esac
+    ;;
+  osd)
+    handle_osd "$@"
+    ;;
+  path)
+    echo "shell:    $SHARE_DIR"
+    echo "matugen:  $(dirname "$SHARE_DIR")/matugen/colors-quickshell.json"
+    ;;
+  version|-v|--version)
+    echo "mactoshell ${VERSION}"
+    "$QUICKSHELL" --version
+    ;;
+  help|-h|--help)
+    usage
+    ;;
+  *)
+    echo "Unknown command: $cmd" >&2
+    usage
+    exit 1
+    ;;
+esac
