@@ -1,11 +1,10 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Services.Mpris
-import Quickshell.Widgets
 import ".."
 
 // Auto-hiding Material Design 3 chip for active MPRIS media player
-ClippingRectangle {
+Rectangle {
     id: root
 
     readonly property var player: {
@@ -32,21 +31,14 @@ ClippingRectangle {
 
     visible: hasTrack
     implicitHeight: Theme.chipHeight
-    implicitWidth: visible ? Math.min(row.implicitWidth + 26, 280) : 0
+    implicitWidth: visible ? Math.min(row.implicitWidth + 24, 280) : 0
     radius: Theme.chipHeight / 2
     color: isPlaying ? Theme.secondaryContainer : Theme.surfaceContainerHigh
-    border.width: 1
-    border.color: isPlaying
-        ? Qt.rgba(Theme.primary.r, Theme.primary.g, Theme.primary.b, 0.30)
-        : Qt.rgba(Theme.outlineVariant.r, Theme.outlineVariant.g, Theme.outlineVariant.b, area.containsMouse ? 0.55 : 0.30)
 
     Behavior on implicitWidth {
         NumberAnimation { duration: Theme.animNormal; easing.type: Easing.OutCubic }
     }
     Behavior on color {
-        ColorAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic }
-    }
-    Behavior on border.color {
         ColorAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic }
     }
 
@@ -59,23 +51,10 @@ ClippingRectangle {
         onTriggered: root.updateProgress()
     }
 
-    // Subtle track progress sweep cleanly clipped to the pill's rounded shape
-    Rectangle {
-        anchors.left: parent.left
-        anchors.top: parent.top
-        anchors.bottom: parent.bottom
-        width: parent.width * root.progress
-        color: Qt.rgba(Theme.primary.r, Theme.primary.g, Theme.primary.b, 0.14)
-        visible: root.progress > 0
-
-        Behavior on width {
-            NumberAnimation { duration: 400; easing.type: Easing.OutCubic }
-        }
-    }
-
     // M3 State Layer
     Rectangle {
         anchors.fill: parent
+        radius: root.radius
         color: root.isPlaying ? Theme.on_secondary_container : Theme.on_surface
         opacity: area.pressed ? Theme.statePressed : (area.containsMouse ? Theme.stateHover : 0)
         Behavior on opacity {
@@ -86,8 +65,9 @@ ClippingRectangle {
     RowLayout {
         id: row
         anchors.centerIn: parent
-        width: Math.min(implicitWidth, root.width - 24)
-        spacing: 7
+        anchors.verticalCenterOffset: root.progress > 0 ? -1.5 : 0
+        width: Math.min(implicitWidth, root.width - 20)
+        spacing: 8
 
         // Minimal 3-bar audio pulse when playing
         Row {
@@ -129,12 +109,22 @@ ClippingRectangle {
             }
         }
 
-        Text {
+        // Subtle filled tonal circle with play icon when paused
+        Rectangle {
             visible: !root.isPlaying
-            text: "play_arrow"
-            color: Theme.on_surface_variant
-            font.family: Theme.iconFontFamily
-            font.pixelSize: Theme.iconSize
+            Layout.alignment: Qt.AlignVCenter
+            width: 22
+            height: 22
+            radius: Theme.cornerFull
+            color: Theme.surfaceContainerHighest
+
+            Text {
+                anchors.centerIn: parent
+                text: "play_arrow"
+                color: Theme.primary
+                font.family: Theme.iconFontFamily
+                font.pixelSize: 16
+            }
         }
 
         Text {
@@ -145,6 +135,33 @@ ClippingRectangle {
             font.pixelSize: Theme.fontSizeLabelMedium
             font.weight: Font.Medium
             elide: Text.ElideRight
+        }
+    }
+
+    // Clean M3 micro-progress track along bottom edge
+    Rectangle {
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.leftMargin: 16
+        anchors.rightMargin: 16
+        anchors.bottomMargin: 4
+        height: 3
+        radius: Theme.cornerFull
+        color: Qt.rgba(Theme.on_surface.r, Theme.on_surface.g, Theme.on_surface.b, 0.14)
+        visible: root.progress > 0
+
+        Rectangle {
+            anchors.left: parent.left
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            width: parent.width * root.progress
+            radius: Theme.cornerFull
+            color: Theme.primary
+
+            Behavior on width {
+                NumberAnimation { duration: 400; easing.type: Easing.OutCubic }
+            }
         }
     }
 
