@@ -5,6 +5,7 @@ import Quickshell.Hyprland
 import ".."
 
 // Material Design 3 navigation-style workspace pill bar for Hyprland
+// Consistent two-size rule: Active (36x26 pill) vs Inactive (14x14 circle; occupied vs empty by tone)
 Rectangle {
     id: root
 
@@ -12,13 +13,18 @@ Rectangle {
 
     readonly property var monitor: Hyprland.monitorFor(screen)
     readonly property int maxWorkspaces: 9
+    readonly property int activeWidth: 36
+    readonly property int activeHeight: 26
+    readonly property int inactiveSize: 14
+    readonly property int itemSpacing: 6
+    readonly property int horizontalPad: 12
+    // Always holds 5 slots (1 active + 4 inactive) at a constant width with zero jitter
+    readonly property int fixedMinWidth: activeWidth + (4 * inactiveSize) + (4 * itemSpacing) + horizontalPad
 
-    implicitWidth: row.implicitWidth + 14
+    implicitWidth: Math.max(fixedMinWidth, row.implicitWidth + horizontalPad)
     implicitHeight: Theme.chipHeight
     radius: Theme.cornerFull
     color: Theme.surfaceContainerHigh
-    border.width: 1
-    border.color: Qt.rgba(Theme.outlineVariant.r, Theme.outlineVariant.g, Theme.outlineVariant.b, 0.30)
 
     Behavior on implicitWidth {
         NumberAnimation { duration: Theme.animNormal; easing.type: Easing.OutCubic }
@@ -63,7 +69,7 @@ Rectangle {
     RowLayout {
         id: row
         anchors.centerIn: parent
-        spacing: 6
+        spacing: root.itemSpacing
 
         Repeater {
             model: root.displayIds()
@@ -77,11 +83,12 @@ Rectangle {
                 readonly property bool isFocused: ws !== null && ws.focused
                 readonly property bool isActiveOnMonitor: ws !== null && ws.active && (root.monitor === null || ws.monitor === root.monitor)
                 readonly property bool isUrgent: ws !== null && ws.urgent
-                readonly property bool isActive: isFocused || isActiveOnMonitor
+                // Strictly one active pill per monitor (never two when focus moves to another monitor)
+                readonly property bool isActive: isActiveOnMonitor
 
                 Layout.alignment: Qt.AlignVCenter
-                implicitHeight: isActive ? 28 : (isOccupied ? 12 : 9)
-                implicitWidth: isActive ? 40 : (isOccupied ? 18 : 9)
+                implicitHeight: isActive ? root.activeHeight : root.inactiveSize
+                implicitWidth: isActive ? root.activeWidth : root.inactiveSize
                 radius: Theme.cornerFull
 
                 color: {
@@ -89,13 +96,13 @@ Rectangle {
                         return Theme.error;
                     if (isFocused)
                         return Theme.primary;
-                    if (isActiveOnMonitor)
+                    if (isActive)
                         return Theme.secondaryContainer;
                     if (isOccupied)
                         return Theme.on_surface_variant;
                     return Theme.outlineVariant;
                 }
-                opacity: isActive ? 1.0 : (isOccupied ? 0.72 : 0.45)
+                opacity: isActive || isFocused || isUrgent ? 1.0 : (isOccupied ? 0.85 : 0.40)
 
                 Behavior on implicitWidth {
                     NumberAnimation { duration: Theme.animNormal; easing.type: Easing.OutCubic }
