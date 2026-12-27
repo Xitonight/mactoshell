@@ -1,12 +1,14 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Services.Pipewire
-import Quickshell.Widgets
 import ".."
 
 // Material Design 3 PipeWire volume chip (click to mute, scroll to adjust)
-ClippingRectangle {
+Rectangle {
     id: root
+
+    property real leftRadius: Theme.chipHeight / 2
+    property real rightRadius: Theme.chipHeight / 2
 
     readonly property var sink: Pipewire.defaultAudioSink
     readonly property bool ready: sink !== null && sink.audio !== null
@@ -38,38 +40,28 @@ ClippingRectangle {
     readonly property real labelWidth: Math.ceil(Math.max(percentMetrics.advanceWidth, muteMetrics.advanceWidth))
 
     implicitHeight: Theme.chipHeight
-    implicitWidth: Theme.iconSize + 5 + labelWidth + 24
-    radius: Theme.chipHeight / 2
+    implicitWidth: Theme.iconSize + 5 + labelWidth + 28
+    topLeftRadius: leftRadius
+    bottomLeftRadius: leftRadius
+    topRightRadius: rightRadius
+    bottomRightRadius: rightRadius
     color: muted ? Theme.errorContainer : Theme.surfaceContainerHigh
-    border.width: 1
-    border.color: muted
-        ? Qt.rgba(Theme.error.r, Theme.error.g, Theme.error.b, 0.35)
-        : Qt.rgba(Theme.outlineVariant.r, Theme.outlineVariant.g, Theme.outlineVariant.b, area.containsMouse ? 0.55 : 0.30)
 
+    Behavior on topLeftRadius { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
+    Behavior on bottomLeftRadius { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
+    Behavior on topRightRadius { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
+    Behavior on bottomRightRadius { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
     Behavior on color {
         ColorAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic }
-    }
-    Behavior on border.color {
-        ColorAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic }
-    }
-
-    // Smart micro-progress fill cleanly clipped to the pill's rounded shape
-    Rectangle {
-        anchors.left: parent.left
-        anchors.top: parent.top
-        anchors.bottom: parent.bottom
-        width: parent.width * root.level
-        color: Qt.rgba(Theme.primary.r, Theme.primary.g, Theme.primary.b, 0.16)
-        visible: root.level > 0
-
-        Behavior on width {
-            NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic }
-        }
     }
 
     // M3 State Layer
     Rectangle {
         anchors.fill: parent
+        topLeftRadius: root.topLeftRadius
+        bottomLeftRadius: root.bottomLeftRadius
+        topRightRadius: root.topRightRadius
+        bottomRightRadius: root.bottomRightRadius
         color: root.muted ? Theme.on_error_container : Theme.on_surface
         opacity: area.pressed ? Theme.statePressed : (area.containsMouse ? Theme.stateHover : 0)
         Behavior on opacity {
@@ -80,6 +72,7 @@ ClippingRectangle {
     RowLayout {
         id: row
         anchors.centerIn: parent
+        anchors.verticalCenterOffset: root.muted ? 0 : -1.5
         spacing: 5
 
         Text {
@@ -106,6 +99,33 @@ ClippingRectangle {
             font.pixelSize: Theme.fontSizeLabelMedium
             font.weight: Font.Medium
             font.features: ({ "tnum": 1 })
+        }
+    }
+
+    // Clean M3 micro-progress bar along bottom edge (echoes OSD slider without clipping text)
+    Rectangle {
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.leftMargin: 16
+        anchors.rightMargin: 10
+        anchors.bottomMargin: 4
+        height: 3
+        radius: Theme.cornerFull
+        color: Qt.rgba(Theme.secondaryContainer.r, Theme.secondaryContainer.g, Theme.secondaryContainer.b, 0.9)
+        visible: !root.muted
+
+        Rectangle {
+            anchors.left: parent.left
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            width: parent.width * root.level
+            radius: Theme.cornerFull
+            color: Theme.primary
+
+            Behavior on width {
+                NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic }
+            }
         }
     }
 

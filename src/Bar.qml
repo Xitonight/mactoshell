@@ -38,30 +38,13 @@ Scope {
                 color: Theme.surfaceContainer
 
                 Behavior on color {
-                    ColorAnimation { duration: Theme.animColor; easing.type: Easing.OutCubic }
+                    ColorAnimation {
+                        duration: Theme.animColor
+                        easing.type: Easing.OutCubic
+                    }
                 }
 
-                // Delicate 1px inner top highlight sheen for subtle depth
-                Rectangle {
-                    anchors.top: parent.top
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    height: 1
-                    color: Qt.rgba(Theme.on_surface.r, Theme.on_surface.g, Theme.on_surface.b, 0.04)
-                }
-
-                // Subtle 1px bottom hairline divider (inset to join the outward corner arcs)
-                Rectangle {
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.leftMargin: Theme.barCornerRadius
-                    anchors.rightMargin: Theme.barCornerRadius
-                    anchors.bottom: parent.bottom
-                    height: 1
-                    color: Qt.rgba(Theme.outlineVariant.r, Theme.outlineVariant.g, Theme.outlineVariant.b, Theme.borderAlpha)
-                }
-
-                // --- Left: Workspaces + Divider + Active Window ---
+                // --- Left: Workspaces + Dot + Active Window ---
                 RowLayout {
                     anchors.left: parent.left
                     anchors.leftMargin: 12
@@ -74,10 +57,10 @@ Scope {
 
                     Rectangle {
                         visible: activeWin.visible
-                        width: 2
-                        height: 16
+                        width: 4
+                        height: 4
                         radius: Theme.cornerFull
-                        color: Qt.rgba(Theme.primary.r, Theme.primary.g, Theme.primary.b, 0.45)
+                        color: Qt.rgba(Theme.primary.r, Theme.primary.g, Theme.primary.b, 0.55)
                         Layout.alignment: Qt.AlignVCenter
                     }
 
@@ -91,7 +74,7 @@ Scope {
                     anchors.centerIn: parent
                 }
 
-                // --- Right: Media + Tray + Volume + Network + Notifications ---
+                // --- Right: Media + Tray + M3 Connected Status Group (Volume · Network · Notifications) ---
                 RowLayout {
                     anchors.right: parent.right
                     anchors.rightMargin: 12
@@ -100,9 +83,26 @@ Scope {
 
                     Components.Media {}
                     Components.Tray {}
-                    Components.Volume {}
-                    Components.Network {}
-                    Components.NotificationButton {}
+
+                    RowLayout {
+                        spacing: 3
+                        Layout.alignment: Qt.AlignVCenter
+
+                        Components.Volume {
+                            leftRadius: Theme.chipHeight / 2
+                            rightRadius: Theme.cornerSm
+                        }
+
+                        Components.Network {
+                            leftRadius: expanded ? Theme.chipHeight / 2 : Theme.cornerSm
+                            rightRadius: expanded ? Theme.chipHeight / 2 : Theme.cornerSm
+                        }
+
+                        Components.NotificationButton {
+                            leftRadius: Notifications.panelOpen ? Theme.chipHeight / 2 : Theme.cornerSm
+                            rightRadius: Theme.chipHeight / 2
+                        }
+                    }
                 }
             }
 

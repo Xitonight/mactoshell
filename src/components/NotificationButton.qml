@@ -7,9 +7,15 @@ import ".."
 Rectangle {
     id: root
 
+    property real leftRadius: Theme.chipHeight / 2
+    property real rightRadius: Theme.chipHeight / 2
+
     implicitHeight: Theme.chipHeight
-    implicitWidth: row.implicitWidth + 18
-    radius: Theme.cornerFull
+    implicitWidth: row.implicitWidth + 20
+    topLeftRadius: leftRadius
+    bottomLeftRadius: leftRadius
+    topRightRadius: rightRadius
+    bottomRightRadius: rightRadius
     color: {
         if (Notifications.panelOpen)
             return Theme.primaryContainer;
@@ -19,28 +25,24 @@ Rectangle {
             return Theme.secondaryContainer;
         return Theme.surfaceContainerHigh;
     }
-    border.width: 1
-    border.color: {
-        if (Notifications.panelOpen)
-            return Qt.rgba(Theme.primary.r, Theme.primary.g, Theme.primary.b, 0.45);
-        if (Notifications.unreadCount > 0 && !Notifications.dnd)
-            return Qt.rgba(Theme.secondary.r, Theme.secondary.g, Theme.secondary.b, 0.40);
-        return Qt.rgba(Theme.outlineVariant.r, Theme.outlineVariant.g, Theme.outlineVariant.b, area.containsMouse ? 0.55 : 0.30);
-    }
 
+    Behavior on topLeftRadius { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
+    Behavior on bottomLeftRadius { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
+    Behavior on topRightRadius { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
+    Behavior on bottomRightRadius { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
     Behavior on implicitWidth {
         NumberAnimation { duration: Theme.animNormal; easing.type: Easing.OutCubic }
     }
     Behavior on color {
         ColorAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic }
     }
-    Behavior on border.color {
-        ColorAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic }
-    }
 
     Rectangle {
         anchors.fill: parent
-        radius: root.radius
+        topLeftRadius: root.topLeftRadius
+        bottomLeftRadius: root.bottomLeftRadius
+        topRightRadius: root.topRightRadius
+        bottomRightRadius: root.bottomRightRadius
         color: Notifications.panelOpen ? Theme.on_primary_container : Theme.on_surface
         opacity: area.pressed ? Theme.statePressed : (area.containsMouse ? Theme.stateHover : 0)
         Behavior on opacity { NumberAnimation { duration: Theme.animFast } }

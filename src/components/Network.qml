@@ -8,6 +8,9 @@ import ".."
 Rectangle {
     id: root
 
+    property real leftRadius: Theme.chipHeight / 2
+    property real rightRadius: Theme.chipHeight / 2
+
     property string state: "disconnected" // wifi, ethernet, disconnected
     property string connectionName: ""
 
@@ -21,28 +24,31 @@ Rectangle {
     readonly property bool expanded: area.containsMouse
 
     implicitHeight: Theme.chipHeight
-    implicitWidth: row.implicitWidth + (expanded ? 20 : 18)
-    radius: Theme.cornerFull
+    implicitWidth: row.implicitWidth + (expanded ? 22 : 20)
+    topLeftRadius: leftRadius
+    bottomLeftRadius: leftRadius
+    topRightRadius: rightRadius
+    bottomRightRadius: rightRadius
     clip: true
     color: state === "disconnected" ? Theme.errorContainer : Theme.surfaceContainerHigh
-    border.width: 1
-    border.color: state === "disconnected"
-        ? Qt.rgba(Theme.error.r, Theme.error.g, Theme.error.b, 0.35)
-        : Qt.rgba(Theme.outlineVariant.r, Theme.outlineVariant.g, Theme.outlineVariant.b, expanded ? 0.55 : 0.30)
 
+    Behavior on topLeftRadius { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
+    Behavior on bottomLeftRadius { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
+    Behavior on topRightRadius { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
+    Behavior on bottomRightRadius { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
     Behavior on implicitWidth {
         NumberAnimation { duration: Theme.animNormal; easing.type: Easing.OutCubic }
     }
     Behavior on color {
         ColorAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic }
     }
-    Behavior on border.color {
-        ColorAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic }
-    }
 
     Rectangle {
         anchors.fill: parent
-        radius: parent.radius
+        topLeftRadius: root.topLeftRadius
+        bottomLeftRadius: root.bottomLeftRadius
+        topRightRadius: root.topRightRadius
+        bottomRightRadius: root.bottomRightRadius
         color: root.state === "disconnected" ? Theme.on_error_container : Theme.on_surface
         opacity: area.pressed ? Theme.statePressed : (area.containsMouse ? Theme.stateHover : 0)
         Behavior on opacity {

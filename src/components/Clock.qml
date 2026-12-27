@@ -12,18 +12,12 @@ Rectangle {
     implicitWidth: row.implicitWidth + 28
     radius: Theme.cornerFull
     color: Theme.surfaceContainerHigh
-    border.width: 1
-    border.color: Qt.rgba(Theme.outlineVariant.r, Theme.outlineVariant.g, Theme.outlineVariant.b,
-        mouse.containsMouse ? 0.55 : 0.30)
 
     Behavior on implicitWidth {
         NumberAnimation { duration: Theme.animNormal; easing.type: Easing.OutCubic }
     }
     Behavior on color {
         ColorAnimation { duration: Theme.animColor; easing.type: Easing.OutCubic }
-    }
-    Behavior on border.color {
-        ColorAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic }
     }
 
     // M3 State Layer
