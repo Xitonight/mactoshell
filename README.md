@@ -167,7 +167,7 @@ mactoshell version            # Print mactoshell & quickshell versions
 
 ### Using `devenv` (recommended for development)
 
-Enter the dev shell, which provides `quickshell`, `qtdeclarative`, and preconfigured `QML_IMPORT_PATH` / `QMLLS_BUILD_DIRS` for QML language server support:
+Enter the dev shell, which provides `quickshell`, `qtdeclarative`, preconfigured `QML_IMPORT_PATH` / `QMLLS_BUILD_DIRS` for QML language server support, and automatic git pre-commit hooks (`nixfmt`, `shfmt`, `qmlformat`):
 
 ```bash
 devenv shell

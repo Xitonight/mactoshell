@@ -46,7 +46,21 @@ in
     git --version | grep --color=auto "${pkgs.git.version}"
   '';
 
-  # git-hooks.hooks.shellcheck.enable = true;
+  # https://devenv.sh/git-hooks/
+  git-hooks.hooks = {
+    nixfmt.enable = true;
+    shfmt = {
+      enable = true;
+      settings.indent = 2;
+    };
+    qmlformat = {
+      enable = true;
+      name = "qmlformat";
+      description = "Format QML files with qmlformat";
+      entry = "${pkgs.kdePackages.qtdeclarative}/bin/qmlformat -i --semicolon-rule essential";
+      files = "\\.qml$";
+    };
+  };
 
   # See full reference at https://devenv.sh/reference/options/
 }
