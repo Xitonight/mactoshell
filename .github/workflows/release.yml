@@ -1,0 +1,53 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Verify & publish GitHub Release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify tag matches package version
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          EXPECTED_VERSION="${TAG_NAME#v}"
+          PKG_VERSION="$(grep -E '^\s*version\s*=\s*"[^"]+";' nix/package.nix | head -n1 | sed -E 's/.*"([^"]+)".*/\1/')"
+          echo "Tag version:     ${EXPECTED_VERSION}"
+          echo "Package version: ${PKG_VERSION}"
+          if [ -z "${PKG_VERSION}" ]; then
+            echo "::error::Could not parse version from nix/package.nix"
+            exit 1
+          fi
+          if [ "${EXPECTED_VERSION}" != "${PKG_VERSION}" ]; then
+            echo "::error::Git tag ${TAG_NAME} does not match version ${PKG_VERSION} in nix/package.nix"
+            exit 1
+          fi
+
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@main
+
+      - name: Run nix flake check
+        run: nix flake check --print-build-logs
+
+      - name: Build package
+        run: nix build --print-build-logs
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          gh release create "${TAG_NAME}" \
+            --verify-tag \
+            --title "${TAG_NAME}" \
+            --generate-notes
