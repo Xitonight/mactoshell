@@ -73,6 +73,10 @@ qs -p src ipc call notifications toggleDnd     # Suppresses popups, keeps histor
 qs -p src ipc call notifications clearAll
 ```
 
+## Documentation
+
+- **Keep [`README.md`](README.md) up to date:** Whenever you add, remove, or change user-facing features, components, bar interactions, IPC commands, theming configuration, dependencies, or directory layout, update `README.md` in the same change so it stays accurate.
+
 ## Running & Verifying
 
 ```bash
