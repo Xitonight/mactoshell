@@ -56,11 +56,11 @@ Singleton {
     readonly property string fontFamily: "Roboto"
     readonly property string iconFontFamily: "Material Symbols Rounded"
 
-    readonly property int fontSizeTitleSmall: 15
-    readonly property int fontSizeLabelLarge: 14
-    readonly property int fontSizeLabelMedium: 13
-    readonly property int fontSizeLabelSmall: 12
-    readonly property int iconSize: 18
+    readonly property int fontSizeTitleSmall: 17
+    readonly property int fontSizeLabelLarge: 16
+    readonly property int fontSizeLabelMedium: 15
+    readonly property int fontSizeLabelSmall: 13
+    readonly property int iconSize: 21
 
     // --- Material Design 3 Shape Scale ---
     readonly property int cornerXs: 4
@@ -80,17 +80,17 @@ Singleton {
     readonly property real borderAlpha: 0.45
 
     // --- Bar Layout Metrics ---
-    readonly property int barHeight: 46
+    readonly property int barHeight: 52
     readonly property int barCornerRadius: 16
     readonly property int barMarginTop: 0
     readonly property int barMarginSide: 0
     readonly property int pillGap: 8
-    readonly property int pillPaddingX: 14
-    readonly property int chipHeight: 34
+    readonly property int pillPaddingX: 16
+    readonly property int chipHeight: 38
 
     // --- Notification Layout Metrics ---
-    readonly property int notifWidth: 460
-    readonly property int notifCenterWidth: 480
+    readonly property int notifWidth: 440
+    readonly property int notifCenterWidth: 460
     readonly property int notifCenterMaxHeight: 640
     readonly property int notifFontSizeTitle: 18
     readonly property int notifFontSizeBody: 16
