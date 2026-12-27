@@ -246,10 +246,10 @@ Scope {
                         bottomRightRadius: Math.min(Theme.osdTrackOuterRadius, width / 2)
 
                         color: Osd.muted ? Theme.errorContainer : Theme.secondaryContainer
-                        border.width: 1
-                        border.color: Osd.muted
-                            ? Qt.rgba(Theme.error.r, Theme.error.g, Theme.error.b, 0.45)
-                            : Qt.rgba(Theme.outlineVariant.r, Theme.outlineVariant.g, Theme.outlineVariant.b, 0.55)
+                        // border.width: 1
+                        // border.color: Osd.muted
+                        //     ? Qt.rgba(Theme.error.r, Theme.error.g, Theme.error.b, 0.45)
+                        //     : Qt.rgba(Theme.outlineVariant.r, Theme.outlineVariant.g, Theme.outlineVariant.b, 0.55)
 
                         Behavior on color {
                             ColorAnimation {
