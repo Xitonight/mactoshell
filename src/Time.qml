@@ -6,6 +6,9 @@ import Quickshell
 Singleton {
     id: root
 
+    readonly property string hours: Qt.formatDateTime(clock.date, "HH")
+    readonly property string minutes: Qt.formatDateTime(clock.date, "mm")
+    readonly property string seconds: Qt.formatDateTime(clock.date, "ss")
     readonly property string timeShort: Qt.formatDateTime(clock.date, "HH:mm")
     readonly property string timeLong: Qt.formatDateTime(clock.date, "HH:mm:ss")
     readonly property string dateShort: Qt.formatDateTime(clock.date, "ddd, d MMM")
