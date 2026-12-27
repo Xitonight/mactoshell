@@ -8,7 +8,7 @@ Rectangle {
     id: root
 
     implicitHeight: Theme.chipHeight
-    implicitWidth: row.implicitWidth + 16
+    implicitWidth: row.implicitWidth + 18
     radius: Theme.cornerFull
     color: {
         if (Notifications.panelOpen)
@@ -19,8 +19,22 @@ Rectangle {
             return Theme.secondaryContainer;
         return Theme.surfaceContainerHigh;
     }
+    border.width: 1
+    border.color: {
+        if (Notifications.panelOpen)
+            return Qt.rgba(Theme.primary.r, Theme.primary.g, Theme.primary.b, 0.45);
+        if (Notifications.unreadCount > 0 && !Notifications.dnd)
+            return Qt.rgba(Theme.secondary.r, Theme.secondary.g, Theme.secondary.b, 0.40);
+        return Qt.rgba(Theme.outlineVariant.r, Theme.outlineVariant.g, Theme.outlineVariant.b, area.containsMouse ? 0.55 : 0.30);
+    }
 
+    Behavior on implicitWidth {
+        NumberAnimation { duration: Theme.animNormal; easing.type: Easing.OutCubic }
+    }
     Behavior on color {
+        ColorAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic }
+    }
+    Behavior on border.color {
         ColorAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic }
     }
 
@@ -59,6 +73,7 @@ Rectangle {
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSizeLabelMedium
             font.weight: Font.DemiBold
+            font.features: ({ "tnum": 1 })
         }
     }
 

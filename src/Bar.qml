@@ -41,6 +41,15 @@ Scope {
                     ColorAnimation { duration: Theme.animColor; easing.type: Easing.OutCubic }
                 }
 
+                // Delicate 1px inner top highlight sheen for subtle depth
+                Rectangle {
+                    anchors.top: parent.top
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    height: 1
+                    color: Qt.rgba(Theme.on_surface.r, Theme.on_surface.g, Theme.on_surface.b, 0.04)
+                }
+
                 // Subtle 1px bottom hairline divider (inset to join the outward corner arcs)
                 Rectangle {
                     anchors.left: parent.left
@@ -55,7 +64,7 @@ Scope {
                 // --- Left: Workspaces + Divider + Active Window ---
                 RowLayout {
                     anchors.left: parent.left
-                    anchors.leftMargin: 16
+                    anchors.leftMargin: 12
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 12
 
@@ -65,9 +74,10 @@ Scope {
 
                     Rectangle {
                         visible: activeWin.visible
-                        width: 1
-                        height: 20
-                        color: Qt.rgba(Theme.outlineVariant.r, Theme.outlineVariant.g, Theme.outlineVariant.b, 0.7)
+                        width: 2
+                        height: 16
+                        radius: Theme.cornerFull
+                        color: Qt.rgba(Theme.primary.r, Theme.primary.g, Theme.primary.b, 0.45)
                         Layout.alignment: Qt.AlignVCenter
                     }
 

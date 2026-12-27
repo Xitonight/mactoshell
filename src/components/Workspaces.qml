@@ -5,7 +5,7 @@ import Quickshell.Hyprland
 import ".."
 
 // Material Design 3 navigation-style workspace pill bar for Hyprland
-Item {
+Rectangle {
     id: root
 
     required property var screen
@@ -13,8 +13,19 @@ Item {
     readonly property var monitor: Hyprland.monitorFor(screen)
     readonly property int maxWorkspaces: 9
 
-    implicitWidth: row.implicitWidth
+    implicitWidth: row.implicitWidth + 14
     implicitHeight: Theme.chipHeight
+    radius: Theme.cornerFull
+    color: Theme.surfaceContainerHigh
+    border.width: 1
+    border.color: Qt.rgba(Theme.outlineVariant.r, Theme.outlineVariant.g, Theme.outlineVariant.b, 0.30)
+
+    Behavior on implicitWidth {
+        NumberAnimation { duration: Theme.animNormal; easing.type: Easing.OutCubic }
+    }
+    Behavior on color {
+        ColorAnimation { duration: Theme.animColor; easing.type: Easing.OutCubic }
+    }
 
     function workspaceFor(id) {
         const list = Hyprland.workspaces.values;
@@ -52,7 +63,7 @@ Item {
     RowLayout {
         id: row
         anchors.centerIn: parent
-        spacing: 7
+        spacing: 6
 
         Repeater {
             model: root.displayIds()
@@ -69,8 +80,8 @@ Item {
                 readonly property bool isActive: isFocused || isActiveOnMonitor
 
                 Layout.alignment: Qt.AlignVCenter
-                implicitHeight: isActive ? 26 : (isOccupied ? 12 : 9)
-                implicitWidth: isActive ? 38 : (isOccupied ? 16 : 9)
+                implicitHeight: isActive ? 28 : (isOccupied ? 12 : 9)
+                implicitWidth: isActive ? 40 : (isOccupied ? 18 : 9)
                 radius: Theme.cornerFull
 
                 color: {
@@ -117,7 +128,7 @@ Item {
                     color: dot.isUrgent ? Theme.on_error : (dot.isFocused ? Theme.on_primary : Theme.on_secondary_container)
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeLabelMedium
-                    font.weight: Font.DemiBold
+                    font.weight: Font.Bold
                 }
 
                 MouseArea {
