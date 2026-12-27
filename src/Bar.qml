@@ -19,22 +19,34 @@ Scope {
                 right: true
             }
 
-            implicitHeight: Theme.barHeight
+            implicitHeight: Theme.barHeight + Theme.barCornerRadius
+            exclusiveZone: Theme.barHeight
             color: "transparent"
+
+            // Only the bar surface itself accepts pointer input; corners are click-through
+            mask: Region {
+                item: barSurface
+            }
 
             // Full-width solid Material Design 3 bar surface
             Rectangle {
-                anchors.fill: parent
+                id: barSurface
+                anchors.top: parent.top
+                anchors.left: parent.left
+                anchors.right: parent.right
+                height: Theme.barHeight
                 color: Theme.surfaceContainer
 
                 Behavior on color {
                     ColorAnimation { duration: Theme.animColor; easing.type: Easing.OutCubic }
                 }
 
-                // Subtle 1px bottom hairline divider
+                // Subtle 1px bottom hairline divider (inset to join the outward corner arcs)
                 Rectangle {
                     anchors.left: parent.left
                     anchors.right: parent.right
+                    anchors.leftMargin: Theme.barCornerRadius
+                    anchors.rightMargin: Theme.barCornerRadius
                     anchors.bottom: parent.bottom
                     height: 1
                     color: Qt.rgba(Theme.outlineVariant.r, Theme.outlineVariant.g, Theme.outlineVariant.b, Theme.borderAlpha)
@@ -82,6 +94,26 @@ Scope {
                     Components.Network {}
                     Components.NotificationButton {}
                 }
+            }
+
+            // Outward (concave) rounded screen corners directly under the bar
+            Components.BarCorner {
+                anchors.top: barSurface.bottom
+                anchors.topMargin: -1
+                anchors.left: barSurface.left
+                radius: Theme.barCornerRadius
+                fillColor: barSurface.color
+                borderColor: Qt.rgba(Theme.outlineVariant.r, Theme.outlineVariant.g, Theme.outlineVariant.b, Theme.borderAlpha)
+            }
+
+            Components.BarCorner {
+                anchors.top: barSurface.bottom
+                anchors.topMargin: -1
+                anchors.right: barSurface.right
+                radius: Theme.barCornerRadius
+                mirrorX: true
+                fillColor: barSurface.color
+                borderColor: Qt.rgba(Theme.outlineVariant.r, Theme.outlineVariant.g, Theme.outlineVariant.b, Theme.borderAlpha)
             }
         }
     }

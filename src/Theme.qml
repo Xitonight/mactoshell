@@ -81,6 +81,7 @@ Singleton {
 
     // --- Bar Layout Metrics ---
     readonly property int barHeight: 46
+    readonly property int barCornerRadius: 16
     readonly property int barMarginTop: 0
     readonly property int barMarginSide: 0
     readonly property int pillGap: 8
