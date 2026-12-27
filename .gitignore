@@ -11,3 +11,7 @@ devenv.local.yaml
 
 # Quickshell / qmlls (machine-specific generated config)
 .qmlls.ini
+
+# Nix build outputs
+result
+result-*
