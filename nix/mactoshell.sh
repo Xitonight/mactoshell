@@ -18,6 +18,7 @@ Lifecycle:
   stop                        Stop the running mactoshell instance
   restart                     Restart mactoshell in the background
   status                      Check whether mactoshell is running
+  logs [journalctl args...]   Follow systemd user service logs
 
 IPC & Shortcuts:
   ipc <args...>               Forward arguments to 'quickshell -p <shell> ipc'
@@ -324,7 +325,9 @@ case "$cmd" in
     exec "$QUICKSHELL" -p "$SHARE_DIR" "$@"
     ;;
   stop)
-    if pgrep -f "$PROC_PATTERN" >/dev/null 2>&1; then
+    if command -v systemctl >/dev/null 2>&1 && systemctl --user cat mactoshell.service >/dev/null 2>&1; then
+      exec systemctl --user stop mactoshell.service
+    elif pgrep -f "$PROC_PATTERN" >/dev/null 2>&1; then
       pkill -f "$PROC_PATTERN"
     else
       echo "mactoshell is not running" >&2
@@ -332,16 +335,29 @@ case "$cmd" in
     fi
     ;;
   restart)
+    if command -v systemctl >/dev/null 2>&1 && systemctl --user cat mactoshell.service >/dev/null 2>&1; then
+      exec systemctl --user restart mactoshell.service
+    fi
     pkill -f "$PROC_PATTERN" >/dev/null 2>&1 || true
     sleep 0.2
     nohup "$QUICKSHELL" -p "$SHARE_DIR" "$@" >/dev/null 2>&1 &
     disown
     ;;
   status)
-    if pgrep -f "$PROC_PATTERN" >/dev/null 2>&1; then
+    if command -v systemctl >/dev/null 2>&1 && systemctl --user cat mactoshell.service >/dev/null 2>&1; then
+      exec systemctl --user status mactoshell.service --no-pager
+    elif pgrep -f "$PROC_PATTERN" >/dev/null 2>&1; then
       echo "mactoshell is running"
     else
       echo "mactoshell is not running" >&2
+      exit 1
+    fi
+    ;;
+  logs)
+    if command -v journalctl >/dev/null 2>&1; then
+      exec journalctl --user -u mactoshell.service -f "$@"
+    else
+      echo "mactoshell: 'journalctl' not found" >&2
       exit 1
     fi
     ;;

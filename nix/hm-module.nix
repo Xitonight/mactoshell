@@ -33,6 +33,20 @@ in
       description = "Install Roboto and Material Symbols Rounded fonts required by mactoshell.";
     };
 
+    systemd = {
+      enable = lib.mkOption {
+        type = lib.types.bool;
+        default = true;
+        description = "Run mactoshell as a systemd user service (auto-restarts on rebuild and crash).";
+      };
+
+      target = lib.mkOption {
+        type = lib.types.str;
+        default = "graphical-session.target";
+        description = "Systemd target to bind the mactoshell user service to.";
+      };
+    };
+
     osd = {
       volumeUp = lib.mkOption {
         type = lib.types.nullOr lib.types.str;
@@ -96,5 +110,24 @@ in
     fonts.fontconfig.enable = lib.mkIf cfg.installFonts true;
 
     home.sessionVariables = lib.mkIf (osdVars != { }) osdVars;
+
+    systemd.user.services.mactoshell = lib.mkIf cfg.systemd.enable {
+      Unit = {
+        Description = "mactoshell Material Design 3 Quickshell desktop shell";
+        PartOf = [ cfg.systemd.target ];
+        After = [ cfg.systemd.target ];
+        ConditionEnvironment = "WAYLAND_DISPLAY";
+      };
+
+      Service = {
+        ExecStart = "${lib.getExe cfg.package} start";
+        Restart = "on-failure";
+        RestartSec = 2;
+      };
+
+      Install = {
+        WantedBy = [ cfg.systemd.target ];
+      };
+    };
   };
 }
