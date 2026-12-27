@@ -9,7 +9,7 @@ Item {
     readonly property string titleText: toplevel && toplevel.title ? toplevel.title.trim() : ""
 
     visible: titleText.length > 0
-    implicitWidth: Math.min(label.implicitWidth, 240)
+    implicitWidth: Math.min(label.implicitWidth, 280)
     implicitHeight: label.implicitHeight
 
     Text {

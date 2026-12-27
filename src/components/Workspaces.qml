@@ -52,7 +52,7 @@ Item {
     RowLayout {
         id: row
         anchors.centerIn: parent
-        spacing: 6
+        spacing: 7
 
         Repeater {
             model: root.displayIds()
@@ -69,8 +69,8 @@ Item {
                 readonly property bool isActive: isFocused || isActiveOnMonitor
 
                 Layout.alignment: Qt.AlignVCenter
-                implicitHeight: isActive ? 22 : (isOccupied ? 10 : 8)
-                implicitWidth: isActive ? 34 : (isOccupied ? 14 : 8)
+                implicitHeight: isActive ? 26 : (isOccupied ? 12 : 9)
+                implicitWidth: isActive ? 38 : (isOccupied ? 16 : 9)
                 radius: Theme.cornerFull
 
                 color: {

@@ -43,7 +43,7 @@ Scope {
                 // --- Left: Workspaces + Divider + Active Window ---
                 RowLayout {
                     anchors.left: parent.left
-                    anchors.leftMargin: 14
+                    anchors.leftMargin: 16
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 12
 
@@ -54,7 +54,7 @@ Scope {
                     Rectangle {
                         visible: activeWin.visible
                         width: 1
-                        height: 16
+                        height: 20
                         color: Qt.rgba(Theme.outlineVariant.r, Theme.outlineVariant.g, Theme.outlineVariant.b, 0.7)
                         Layout.alignment: Qt.AlignVCenter
                     }
@@ -72,9 +72,9 @@ Scope {
                 // --- Right: Media + Tray + Volume + Network + Notifications ---
                 RowLayout {
                     anchors.right: parent.right
-                    anchors.rightMargin: 10
+                    anchors.rightMargin: 12
                     anchors.verticalCenter: parent.verticalCenter
-                    spacing: 6
+                    spacing: 8
 
                     Components.Media {}
                     Components.Tray {}

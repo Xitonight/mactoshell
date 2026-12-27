@@ -20,7 +20,7 @@ Rectangle {
     signal requestDismiss()
 
     implicitWidth: isPopup ? Theme.notifWidth : Theme.notifCenterWidth - 24
-    implicitHeight: mainCol.implicitHeight + 24
+    implicitHeight: mainCol.implicitHeight + 32
     radius: Theme.cornerLg
 
     color: isPopup ? Theme.surfaceContainerHigh : Theme.surfaceContainer
@@ -78,18 +78,18 @@ Rectangle {
     ColumnLayout {
         id: mainCol
         anchors.fill: parent
-        anchors.margins: 12
-        spacing: 8
+        anchors.margins: 16
+        spacing: 10
 
         // --- Header: Icon + App Name + Timestamp + Close ---
         RowLayout {
             Layout.fillWidth: true
-            spacing: 8
+            spacing: 10
 
             // App icon or fallback bell glyph
             Item {
-                implicitWidth: 20
-                implicitHeight: 20
+                implicitWidth: 28
+                implicitHeight: 28
                 Layout.alignment: Qt.AlignVCenter
 
                 readonly property string iconSource: {
@@ -111,7 +111,7 @@ Rectangle {
                         text: root.isCritical ? "error" : "notifications"
                         color: root.isCritical ? Theme.on_error_container : Theme.on_secondary_container
                         font.family: Theme.iconFontFamily
-                        font.pixelSize: 12
+                        font.pixelSize: 16
                     }
                 }
 
@@ -128,7 +128,7 @@ Rectangle {
                 text: root.notification && root.notification.appName ? root.notification.appName : "Notification"
                 color: root.isCritical ? Theme.error : Theme.on_surface_variant
                 font.family: Theme.fontFamily
-                font.pixelSize: Theme.fontSizeLabelMedium
+                font.pixelSize: Theme.notifFontSizeMeta
                 font.weight: Font.Medium
                 elide: Text.ElideRight
             }
@@ -137,13 +137,13 @@ Rectangle {
                 text: root.timeLabel
                 color: Theme.outline
                 font.family: Theme.fontFamily
-                font.pixelSize: Theme.fontSizeLabelSmall
+                font.pixelSize: Theme.notifFontSizeMeta
                 font.weight: Font.Medium
             }
 
             Rectangle {
-                implicitWidth: 24
-                implicitHeight: 24
+                implicitWidth: 32
+                implicitHeight: 32
                 radius: Theme.cornerFull
                 color: closeArea.containsMouse ? Qt.rgba(Theme.on_surface.r, Theme.on_surface.g, Theme.on_surface.b, Theme.stateHover) : "transparent"
 
@@ -152,7 +152,7 @@ Rectangle {
                     text: "close"
                     color: Theme.on_surface_variant
                     font.family: Theme.iconFontFamily
-                    font.pixelSize: 13
+                    font.pixelSize: Theme.notifIconSize
                 }
 
                 MouseArea {
@@ -171,11 +171,11 @@ Rectangle {
         // --- Body: Summary + Body + Optional Thumbnail ---
         RowLayout {
             Layout.fillWidth: true
-            spacing: 10
+            spacing: 12
 
             ColumnLayout {
                 Layout.fillWidth: true
-                spacing: 3
+                spacing: 4
 
                 Text {
                     Layout.fillWidth: true
@@ -183,7 +183,7 @@ Rectangle {
                     text: root.notification ? root.notification.summary : ""
                     color: Theme.on_surface
                     font.family: Theme.fontFamily
-                    font.pixelSize: Theme.fontSizeTitleSmall
+                    font.pixelSize: Theme.notifFontSizeTitle
                     font.weight: Font.DemiBold
                     wrapMode: Text.Wrap
                     maximumLineCount: 2
@@ -197,18 +197,18 @@ Rectangle {
                     textFormat: Text.StyledText
                     color: Theme.on_surface_variant
                     font.family: Theme.fontFamily
-                    font.pixelSize: Theme.fontSizeLabelLarge
+                    font.pixelSize: Theme.notifFontSizeBody
                     font.weight: Font.Normal
                     wrapMode: Text.Wrap
-                    maximumLineCount: 4
+                    maximumLineCount: 5
                     elide: Text.ElideRight
                 }
             }
 
             Image {
                 visible: root.notification && (root.notification.image || "").length > 0
-                Layout.preferredWidth: 48
-                Layout.preferredHeight: 48
+                Layout.preferredWidth: 64
+                Layout.preferredHeight: 64
                 Layout.alignment: Qt.AlignTop
                 source: root.notification && root.notification.image ? root.notification.image : ""
                 fillMode: Image.PreserveAspectCrop
@@ -220,7 +220,7 @@ Rectangle {
         // --- Action Buttons Row ---
         Flow {
             Layout.fillWidth: true
-            spacing: 6
+            spacing: 8
             visible: root.notification && root.notification.actions && root.notification.actions.length > 0
 
             Repeater {
@@ -230,8 +230,8 @@ Rectangle {
                     id: actionBtn
                     required property var modelData
 
-                    implicitHeight: 28
-                    implicitWidth: Math.min(actionText.implicitWidth + 20, 160)
+                    implicitHeight: 34
+                    implicitWidth: Math.min(actionText.implicitWidth + 24, 200)
                     radius: Theme.cornerFull
                     color: Theme.secondaryContainer
 
@@ -249,7 +249,7 @@ Rectangle {
                         text: actionBtn.modelData.text || actionBtn.modelData.identifier
                         color: Theme.on_secondary_container
                         font.family: Theme.fontFamily
-                        font.pixelSize: Theme.fontSizeLabelMedium
+                        font.pixelSize: Theme.notifFontSizeMeta
                         font.weight: Font.Medium
                         elide: Text.ElideRight
                     }
@@ -274,7 +274,7 @@ Rectangle {
         Rectangle {
             id: replyContainer
             Layout.fillWidth: true
-            implicitHeight: 34
+            implicitHeight: 42
             radius: Theme.cornerFull
             visible: root.notification && root.notification.hasInlineReply
             color: Theme.surfaceContainerHighest
@@ -283,8 +283,8 @@ Rectangle {
 
             RowLayout {
                 anchors.fill: parent
-                anchors.leftMargin: 12
-                anchors.rightMargin: 4
+                anchors.leftMargin: 14
+                anchors.rightMargin: 5
                 spacing: 6
 
                 Item {
@@ -298,7 +298,7 @@ Rectangle {
                         text: root.notification && root.notification.inlineReplyPlaceholder ? root.notification.inlineReplyPlaceholder : "Reply..."
                         color: Theme.outline
                         font.family: Theme.fontFamily
-                        font.pixelSize: Theme.fontSizeLabelLarge
+                        font.pixelSize: Theme.notifFontSizeBody
                         elide: Text.ElideRight
                     }
 
@@ -310,7 +310,7 @@ Rectangle {
                         selectionColor: Theme.primaryContainer
                         selectedTextColor: Theme.on_primary_container
                         font.family: Theme.fontFamily
-                        font.pixelSize: Theme.fontSizeLabelLarge
+                        font.pixelSize: Theme.notifFontSizeBody
                         clip: true
 
                         onActiveFocusChanged: {
@@ -344,8 +344,8 @@ Rectangle {
                 }
 
                 Rectangle {
-                    implicitWidth: 26
-                    implicitHeight: 26
+                    implicitWidth: 32
+                    implicitHeight: 32
                     radius: Theme.cornerFull
                     color: replyInput.text.trim().length > 0 ? Theme.primary : "transparent"
 
@@ -354,7 +354,7 @@ Rectangle {
                         text: "send"
                         color: replyInput.text.trim().length > 0 ? Theme.on_primary : Theme.outline
                         font.family: Theme.iconFontFamily
-                        font.pixelSize: 13
+                        font.pixelSize: Theme.notifIconSize
                     }
 
                     MouseArea {

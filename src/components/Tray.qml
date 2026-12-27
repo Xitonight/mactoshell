@@ -18,8 +18,8 @@ RowLayout {
             id: trayDelegate
             required property SystemTrayItem modelData
 
-            implicitWidth: 26
-            implicitHeight: 26
+            implicitWidth: 30
+            implicitHeight: 30
 
             Rectangle {
                 anchors.fill: parent
@@ -33,8 +33,8 @@ RowLayout {
 
             IconImage {
                 anchors.centerIn: parent
-                width: 16
-                height: 16
+                width: 18
+                height: 18
                 source: trayDelegate.modelData.icon
                 asynchronous: true
             }

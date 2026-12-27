@@ -20,7 +20,7 @@ Rectangle {
 
     visible: hasTrack
     implicitHeight: Theme.chipHeight
-    implicitWidth: visible ? Math.min(row.implicitWidth + 20, 210) : 0
+    implicitWidth: visible ? Math.min(row.implicitWidth + 20, 240) : 0
     radius: Theme.cornerFull
     color: player && player.isPlaying ? Theme.secondaryContainer : Theme.surfaceContainerHigh
 

@@ -48,7 +48,7 @@ Scope {
                 anchors.topMargin: popupWindow.surfacePad
                 anchors.horizontalCenter: parent.horizontalCenter
                 width: Theme.notifWidth
-                spacing: 8
+                spacing: 10
 
                 Repeater {
                     model: ScriptModel {
