@@ -27,32 +27,38 @@ Rectangle {
     color: Theme.surfaceContainerHigh
 
     Behavior on implicitWidth {
-        NumberAnimation { duration: Theme.animNormal; easing.type: Easing.OutCubic }
+        NumberAnimation {
+            duration: Theme.animNormal
+            easing.type: Easing.OutCubic
+        }
     }
     Behavior on color {
-        ColorAnimation { duration: Theme.animColor; easing.type: Easing.OutCubic }
+        ColorAnimation {
+            duration: Theme.animColor
+            easing.type: Easing.OutCubic
+        }
     }
 
     function workspaceFor(id) {
-        const list = Hyprland.workspaces.values;
+        const list = Hyprland.workspaces.values
         for (let i = 0; i < list.length; i++) {
             if (list[i].id === id)
-                return list[i];
+                return list[i]
         }
-        return null;
+        return null
     }
 
     function displayIds() {
-        const ids = [1, 2, 3, 4, 5];
-        const list = Hyprland.workspaces.values;
+        const ids = [1, 2, 3, 4, 5]
+        const list = Hyprland.workspaces.values
         for (let i = 0; i < list.length; i++) {
-            const ws = list[i];
+            const ws = list[i]
             if (ws.id > 0 && ws.id <= root.maxWorkspaces && ids.indexOf(ws.id) === -1) {
-                ids.push(ws.id);
+                ids.push(ws.id)
             }
         }
-        ids.sort((a, b) => a - b);
-        return ids;
+        ids.sort((a, b) => a - b)
+        return ids
     }
 
     MouseArea {
@@ -60,9 +66,9 @@ Rectangle {
         acceptedButtons: Qt.NoButton
         onWheel: wheel => {
             if (wheel.angleDelta.y > 0)
-                Hyprland.dispatch("workspace e-1");
+                Hyprland.dispatch("workspace e-1")
             else if (wheel.angleDelta.y < 0)
-                Hyprland.dispatch("workspace e+1");
+                Hyprland.dispatch("workspace e+1")
         }
     }
 
@@ -93,28 +99,40 @@ Rectangle {
 
                 color: {
                     if (isUrgent)
-                        return Theme.error;
+                        return Theme.error
                     if (isFocused)
-                        return Theme.primary;
+                        return Theme.primary
                     if (isActive)
-                        return Theme.secondaryContainer;
+                        return Theme.secondaryContainer
                     if (isOccupied)
-                        return Theme.on_surface_variant;
-                    return Theme.outlineVariant;
+                        return Theme.on_surface_variant
+                    return Theme.outlineVariant
                 }
                 opacity: isActive || isFocused || isUrgent ? 1.0 : (isOccupied ? 0.85 : 0.40)
 
                 Behavior on implicitWidth {
-                    NumberAnimation { duration: Theme.animNormal; easing.type: Easing.OutCubic }
+                    NumberAnimation {
+                        duration: Theme.animNormal
+                        easing.type: Easing.OutCubic
+                    }
                 }
                 Behavior on implicitHeight {
-                    NumberAnimation { duration: Theme.animNormal; easing.type: Easing.OutCubic }
+                    NumberAnimation {
+                        duration: Theme.animNormal
+                        easing.type: Easing.OutCubic
+                    }
                 }
                 Behavior on color {
-                    ColorAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic }
+                    ColorAnimation {
+                        duration: Theme.animFast
+                        easing.type: Easing.OutCubic
+                    }
                 }
                 Behavior on opacity {
-                    NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic }
+                    NumberAnimation {
+                        duration: Theme.animFast
+                        easing.type: Easing.OutCubic
+                    }
                 }
 
                 // State layer overlay on hover
@@ -124,7 +142,9 @@ Rectangle {
                     color: dot.isFocused ? Theme.on_primary : Theme.on_surface
                     opacity: area.containsMouse && !dot.isActive ? 0.15 : (area.pressed ? Theme.statePressed : 0)
                     Behavior on opacity {
-                        NumberAnimation { duration: Theme.animFast }
+                        NumberAnimation {
+                            duration: Theme.animFast
+                        }
                     }
                 }
 

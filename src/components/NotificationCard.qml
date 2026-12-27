@@ -17,7 +17,7 @@ Rectangle {
     readonly property bool isCritical: notification !== null && notification.urgency === NotificationUrgency.Critical
     readonly property string timeLabel: notification ? Notifications.formatRelativeTime(Notifications.timestampFor(notification.id)) : ""
 
-    signal requestDismiss()
+    signal requestDismiss
 
     implicitWidth: isPopup ? Theme.notifWidth : Theme.notifCenterWidth - 24
     implicitHeight: mainCol.implicitHeight + 32
@@ -25,12 +25,13 @@ Rectangle {
 
     color: isPopup ? Theme.surfaceContainerHigh : Theme.surfaceContainer
     border.width: isCritical ? 1.5 : 1
-    border.color: isCritical
-        ? Qt.rgba(Theme.error.r, Theme.error.g, Theme.error.b, 0.8)
-        : Qt.rgba(Theme.outlineVariant.r, Theme.outlineVariant.g, Theme.outlineVariant.b, Theme.borderAlpha)
+    border.color: isCritical ? Qt.rgba(Theme.error.r, Theme.error.g, Theme.error.b, 0.8) : Qt.rgba(Theme.outlineVariant.r, Theme.outlineVariant.g, Theme.outlineVariant.b, Theme.borderAlpha)
 
     Behavior on color {
-        ColorAnimation { duration: Theme.animColor; easing.type: Easing.OutCubic }
+        ColorAnimation {
+            duration: Theme.animColor
+            easing.type: Easing.OutCubic
+        }
     }
 
     // React to smart Super + N reply focus request
@@ -38,14 +39,14 @@ Rectangle {
         target: Notifications
         function onReplyFocusRequestIdChanged() {
             if (root.isPopup && root.notification && Notifications.replyFocusRequestId === root.notification.id && root.notification.hasInlineReply) {
-                replyInput.forceActiveFocus();
+                replyInput.forceActiveFocus()
             }
         }
     }
 
     Component.onCompleted: {
         if (root.isPopup && root.notification && Notifications.replyFocusRequestId === root.notification.id && root.notification.hasInlineReply) {
-            replyInput.forceActiveFocus();
+            replyInput.forceActiveFocus()
         }
     }
 
@@ -56,7 +57,10 @@ Rectangle {
         color: root.isCritical ? Theme.error : Theme.on_surface
         opacity: cardClickArea.pressed ? Theme.statePressed : (cardHover.hovered ? Theme.stateHover : 0)
         Behavior on opacity {
-            NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic }
+            NumberAnimation {
+                duration: Theme.animFast
+                easing.type: Easing.OutCubic
+            }
         }
     }
 
@@ -71,7 +75,7 @@ Rectangle {
         cursorShape: Qt.PointingHandCursor
         onClicked: {
             if (root.notification)
-                Notifications.invokeDefaultAndDismiss(root.notification);
+                Notifications.invokeDefaultAndDismiss(root.notification)
         }
     }
 
@@ -94,10 +98,10 @@ Rectangle {
 
                 readonly property string iconSource: {
                     if (!root.notification)
-                        return "";
+                        return ""
                     if (root.notification.appIcon && root.notification.appIcon.length > 0)
-                        return root.notification.appIcon;
-                    return "";
+                        return root.notification.appIcon
+                    return ""
                 }
 
                 Rectangle {
@@ -161,8 +165,8 @@ Rectangle {
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     onClicked: mouse => {
-                        mouse.accepted = true;
-                        root.requestDismiss();
+                        mouse.accepted = true
+                        root.requestDismiss()
                     }
                 }
             }
@@ -240,7 +244,11 @@ Rectangle {
                         radius: actionBtn.radius
                         color: Theme.on_secondary_container
                         opacity: actionArea.pressed ? Theme.statePressed : (actionArea.containsMouse ? Theme.stateHover : 0)
-                        Behavior on opacity { NumberAnimation { duration: Theme.animFast } }
+                        Behavior on opacity {
+                            NumberAnimation {
+                                duration: Theme.animFast
+                            }
+                        }
                     }
 
                     Text {
@@ -260,10 +268,10 @@ Rectangle {
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onClicked: mouse => {
-                            mouse.accepted = true;
-                            actionBtn.modelData.invoke();
+                            mouse.accepted = true
+                            actionBtn.modelData.invoke()
                             if (root.notification)
-                                Notifications.dismissNotification(root.notification);
+                                Notifications.dismissNotification(root.notification)
                         }
                     }
                 }
@@ -315,30 +323,30 @@ Rectangle {
 
                         onActiveFocusChanged: {
                             if (!root.notification)
-                                return;
+                                return
                             if (activeFocus) {
-                                Notifications.replyFocusedId = root.notification.id;
+                                Notifications.replyFocusedId = root.notification.id
                             } else if (Notifications.replyFocusedId === root.notification.id) {
-                                Notifications.replyFocusedId = -1;
+                                Notifications.replyFocusedId = -1
                                 if (Notifications.replyFocusRequestId === root.notification.id)
-                                    Notifications.replyFocusRequestId = -1;
+                                    Notifications.replyFocusRequestId = -1
                             }
                         }
 
                         Keys.onReturnPressed: {
                             if (root.notification && text.trim().length > 0) {
-                                Notifications.replyToNotification(root.notification, text);
-                                text = "";
+                                Notifications.replyToNotification(root.notification, text)
+                                text = ""
                             }
                         }
                         Keys.onEnterPressed: {
                             if (root.notification && text.trim().length > 0) {
-                                Notifications.replyToNotification(root.notification, text);
-                                text = "";
+                                Notifications.replyToNotification(root.notification, text)
+                                text = ""
                             }
                         }
                         Keys.onEscapePressed: {
-                            focus = false;
+                            focus = false
                         }
                     }
                 }
@@ -361,10 +369,10 @@ Rectangle {
                         anchors.fill: parent
                         cursorShape: Qt.PointingHandCursor
                         onClicked: mouse => {
-                            mouse.accepted = true;
+                            mouse.accepted = true
                             if (root.notification && replyInput.text.trim().length > 0) {
-                                Notifications.replyToNotification(root.notification, replyInput.text);
-                                replyInput.text = "";
+                                Notifications.replyToNotification(root.notification, replyInput.text)
+                                replyInput.text = ""
                             }
                         }
                     }

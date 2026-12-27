@@ -33,9 +33,7 @@ Scope {
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.namespace: "quickshell-notifications"
             WlrLayershell.exclusionMode: ExclusionMode.Ignore
-            WlrLayershell.keyboardFocus: Notifications.replyFocusedId !== -1
-                ? WlrKeyboardFocus.OnDemand
-                : WlrKeyboardFocus.None
+            WlrLayershell.keyboardFocus: Notifications.replyFocusedId !== -1 ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
             // Small transparent padding prevents rounded corners/borders from
             // clipping against the Wayland surface edge during resize.
@@ -69,17 +67,15 @@ Scope {
                         readonly property bool isCritical: notif !== null && notif.urgency === NotificationUrgency.Critical
                         readonly property int timeoutMs: {
                             if (!notif || isCritical)
-                                return 0;
+                                return 0
                             if (notif.expireTimeout > 0) {
                                 // Handle both milliseconds (freedesktop spec) and seconds
-                                const ms = notif.expireTimeout < 100
-                                    ? notif.expireTimeout * 1000
-                                    : notif.expireTimeout;
-                                return Math.min(Math.round(ms), 30000);
+                                const ms = notif.expireTimeout < 100 ? notif.expireTimeout * 1000 : notif.expireTimeout
+                                return Math.min(Math.round(ms), 30000)
                             }
                             if (notif.urgency === NotificationUrgency.Low)
-                                return Theme.notifLowTimeout;
-                            return Theme.notifDefaultTimeout;
+                                return Theme.notifLowTimeout
+                            return Theme.notifDefaultTimeout
                         }
 
                         Layout.fillWidth: true
@@ -94,16 +90,16 @@ Scope {
                         // Reset expiry timer smoothly when a coalesced notification updates in place
                         onSlotUpdatedAtChanged: {
                             if (!toastSlot.dismissing && toastSlot.timeoutMs > 0 && !card.isHovered && !card.isReplying) {
-                                expireTimer.restart();
+                                expireTimer.restart()
                             }
                         }
 
                         function startDismiss(hard) {
                             if (toastSlot.dismissing)
-                                return;
-                            toastSlot.dismissHard = hard;
-                            toastSlot.dismissing = true;
-                            exitAnim.start();
+                                return
+                            toastSlot.dismissHard = hard
+                            toastSlot.dismissing = true
+                            exitAnim.start()
                         }
 
                         Component.onCompleted: enterAnim.start()
@@ -148,16 +144,16 @@ Scope {
                             }
                             ScriptAction {
                                 script: {
-                                    const n = toastSlot.notif;
-                                    const hard = toastSlot.dismissHard;
+                                    const n = toastSlot.notif
+                                    const hard = toastSlot.dismissHard
                                     if (!n)
-                                        return;
+                                        return
                                     Qt.callLater(() => {
                                         if (hard)
-                                            Notifications.dismissNotification(n);
+                                            Notifications.dismissNotification(n)
                                         else
-                                            Notifications.dismissPopup(n);
-                                    });
+                                            Notifications.dismissPopup(n)
+                                    })
                                 }
                             }
                         }
@@ -166,10 +162,7 @@ Scope {
                             id: expireTimer
                             interval: Math.max(100, toastSlot.timeoutMs)
                             repeat: false
-                            running: toastSlot.timeoutMs > 0
-                                && !toastSlot.dismissing
-                                && !card.isHovered
-                                && !card.isReplying
+                            running: toastSlot.timeoutMs > 0 && !toastSlot.dismissing && !card.isHovered && !card.isReplying
                             onTriggered: toastSlot.startDismiss(false)
                         }
 
@@ -179,7 +172,9 @@ Scope {
                             anchors.right: parent.right
                             notification: toastSlot.notif
                             isPopup: true
-                            transform: Translate { id: slideTransform }
+                            transform: Translate {
+                                id: slideTransform
+                            }
                             onRequestDismiss: toastSlot.startDismiss(true)
                         }
                     }

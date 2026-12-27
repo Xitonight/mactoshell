@@ -29,9 +29,7 @@ Scope {
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.namespace: "quickshell-notification-center"
             WlrLayershell.exclusionMode: ExclusionMode.Ignore
-            WlrLayershell.keyboardFocus: Notifications.panelOpen
-                ? WlrKeyboardFocus.OnDemand
-                : WlrKeyboardFocus.None
+            WlrLayershell.keyboardFocus: Notifications.panelOpen ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
             implicitWidth: Theme.notifCenterWidth
             implicitHeight: Math.min(panelCol.implicitHeight + 36, Theme.notifCenterMaxHeight)
@@ -48,7 +46,10 @@ Scope {
                 Keys.onEscapePressed: Notifications.closePanel()
 
                 Behavior on color {
-                    ColorAnimation { duration: Theme.animColor; easing.type: Easing.OutCubic }
+                    ColorAnimation {
+                        duration: Theme.animColor
+                        easing.type: Easing.OutCubic
+                    }
                 }
 
                 ColumnLayout {

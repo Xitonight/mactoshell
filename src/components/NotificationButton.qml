@@ -18,23 +18,49 @@ Rectangle {
     bottomRightRadius: rightRadius
     color: {
         if (Notifications.panelOpen)
-            return Theme.primaryContainer;
+            return Theme.primaryContainer
         if (Notifications.dnd)
-            return Theme.surfaceContainerHigh;
+            return Theme.surfaceContainerHigh
         if (Notifications.unreadCount > 0)
-            return Theme.secondaryContainer;
-        return Theme.surfaceContainerHigh;
+            return Theme.secondaryContainer
+        return Theme.surfaceContainerHigh
     }
 
-    Behavior on topLeftRadius { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
-    Behavior on bottomLeftRadius { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
-    Behavior on topRightRadius { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
-    Behavior on bottomRightRadius { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
+    Behavior on topLeftRadius {
+        NumberAnimation {
+            duration: Theme.animFast
+            easing.type: Easing.OutCubic
+        }
+    }
+    Behavior on bottomLeftRadius {
+        NumberAnimation {
+            duration: Theme.animFast
+            easing.type: Easing.OutCubic
+        }
+    }
+    Behavior on topRightRadius {
+        NumberAnimation {
+            duration: Theme.animFast
+            easing.type: Easing.OutCubic
+        }
+    }
+    Behavior on bottomRightRadius {
+        NumberAnimation {
+            duration: Theme.animFast
+            easing.type: Easing.OutCubic
+        }
+    }
     Behavior on implicitWidth {
-        NumberAnimation { duration: Theme.animNormal; easing.type: Easing.OutCubic }
+        NumberAnimation {
+            duration: Theme.animNormal
+            easing.type: Easing.OutCubic
+        }
     }
     Behavior on color {
-        ColorAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic }
+        ColorAnimation {
+            duration: Theme.animFast
+            easing.type: Easing.OutCubic
+        }
     }
 
     Rectangle {
@@ -45,7 +71,11 @@ Rectangle {
         bottomRightRadius: root.bottomRightRadius
         color: Notifications.panelOpen ? Theme.on_primary_container : Theme.on_surface
         opacity: area.pressed ? Theme.statePressed : (area.containsMouse ? Theme.stateHover : 0)
-        Behavior on opacity { NumberAnimation { duration: Theme.animFast } }
+        Behavior on opacity {
+            NumberAnimation {
+                duration: Theme.animFast
+            }
+        }
     }
 
     RowLayout {
@@ -57,12 +87,12 @@ Rectangle {
             text: Notifications.dnd ? "notifications_off" : "notifications"
             color: {
                 if (Notifications.panelOpen)
-                    return Theme.on_primary_container;
+                    return Theme.on_primary_container
                 if (Notifications.dnd)
-                    return Theme.outline;
+                    return Theme.outline
                 if (Notifications.unreadCount > 0)
-                    return Theme.on_secondary_container;
-                return Theme.primary;
+                    return Theme.on_secondary_container
+                return Theme.primary
             }
             font.family: Theme.iconFontFamily
             font.pixelSize: Theme.iconSize
@@ -75,7 +105,9 @@ Rectangle {
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSizeLabelMedium
             font.weight: Font.DemiBold
-            font.features: ({ "tnum": 1 })
+            font.features: ({
+                    "tnum": 1
+                })
         }
     }
 
@@ -87,9 +119,9 @@ Rectangle {
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         onClicked: mouse => {
             if (mouse.button === Qt.LeftButton)
-                Notifications.togglePanel();
+                Notifications.togglePanel()
             else if (mouse.button === Qt.RightButton)
-                Notifications.toggleDnd();
+                Notifications.toggleDnd()
         }
     }
 }

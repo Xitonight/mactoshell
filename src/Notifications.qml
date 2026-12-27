@@ -46,333 +46,328 @@ Singleton {
         inlineReplySupported: true
 
         onNotification: notification => {
-            root.handleIncoming(notification);
+            root.handleIncoming(notification)
         }
     }
 
     function syncHintFor(notification) {
         if (!notification || !notification.hints)
-            return "";
-        const h = notification.hints;
-        const canonical = h["x-canonical-private-synchronous"];
+            return ""
+        const h = notification.hints
+        const canonical = h["x-canonical-private-synchronous"]
         if (canonical !== undefined && String(canonical).length > 0)
-            return String(canonical);
-        const sync = h["synchronous"];
+            return String(canonical)
+        const sync = h["synchronous"]
         if (sync !== undefined && String(sync).length > 0)
-            return String(sync);
-        return "";
+            return String(sync)
+        return ""
     }
 
     function coalesceKeyFor(notification) {
-        const hint = root.syncHintFor(notification);
+        const hint = root.syncHintFor(notification)
         if (hint.length > 0)
-            return `sync:${hint}`;
-        const app = (notification.appName || "").trim();
-        const summary = (notification.summary || "").trim();
-        return `app:${app}::${summary}`;
+            return `sync:${hint}`
+        const app = (notification.appName || "").trim()
+        const summary = (notification.summary || "").trim()
+        return `app:${app}::${summary}`
     }
 
     function isWithinCoalesceWindow(existingNotification, now) {
         if (!existingNotification)
-            return false;
-        const prevTs = root.timestamps[existingNotification.id] || 0;
-        return (now - prevTs) <= Theme.notifCoalesceWindow;
+            return false
+        const prevTs = root.timestamps[existingNotification.id] || 0
+        return (now - prevTs) <= Theme.notifCoalesceWindow
     }
 
     function markSuperseded(oldNotification) {
         if (!oldNotification)
-            return;
-        const sup = Object.assign({}, root.supersededIds);
-        sup[oldNotification.id] = true;
-        root.supersededIds = sup;
-        oldNotification.dismiss();
+            return
+        const sup = Object.assign({}, root.supersededIds)
+        sup[oldNotification.id] = true
+        root.supersededIds = sup
+        oldNotification.dismiss()
     }
 
     function findPopupSlotIndexByKey(key) {
         for (let i = 0; i < root.popupSlots.length; i++) {
             if (root.popupSlots[i].slotKey === key)
-                return i;
+                return i
         }
-        return -1;
+        return -1
     }
 
     function findHistoryIndexByKey(key) {
         for (let i = 0; i < root.history.length; i++) {
-            const id = root.history[i].id;
+            const id = root.history[i].id
             if (root.coalesceKeys[id] === key)
-                return i;
+                return i
         }
-        return -1;
+        return -1
     }
 
     function handleIncoming(notification) {
-        notification.tracked = true;
+        notification.tracked = true
 
-        const now = Date.now();
-        const hasSyncHint = root.syncHintFor(notification).length > 0;
-        const key = root.coalesceKeyFor(notification);
+        const now = Date.now()
+        const hasSyncHint = root.syncHintFor(notification).length > 0
+        const key = root.coalesceKeyFor(notification)
 
-        const nextKeys = Object.assign({}, root.coalesceKeys);
-        nextKeys[notification.id] = key;
-        root.coalesceKeys = nextKeys;
+        const nextKeys = Object.assign({}, root.coalesceKeys)
+        nextKeys[notification.id] = key
+        root.coalesceKeys = nextKeys
 
-        const ts = Object.assign({}, root.timestamps);
-        ts[notification.id] = now;
-        root.timestamps = ts;
+        const ts = Object.assign({}, root.timestamps)
+        ts[notification.id] = now
+        root.timestamps = ts
 
         // Track in history unless transient
         if (!notification.transient) {
-            const existingIdx = root.findHistoryIndexByKey(key);
-            const existing = existingIdx >= 0 ? root.history[existingIdx] : null;
-            const shouldCoalesceHistory = existing !== null
-                && existing.id !== notification.id
-                && (hasSyncHint || root.isWithinCoalesceWindow(existing, now));
+            const existingIdx = root.findHistoryIndexByKey(key)
+            const existing = existingIdx >= 0 ? root.history[existingIdx] : null
+            const shouldCoalesceHistory = existing !== null && existing.id !== notification.id && (hasSyncHint || root.isWithinCoalesceWindow(existing, now))
 
             if (shouldCoalesceHistory) {
-                const nextHistory = root.history.slice();
-                nextHistory[existingIdx] = notification;
-                root.history = nextHistory;
+                const nextHistory = root.history.slice()
+                nextHistory[existingIdx] = notification
+                root.history = nextHistory
                 // Only dismiss old notification if it isn't also replaced by popup logic below
                 if (root.dnd || notification.lastGeneration)
-                    root.markSuperseded(existing);
+                    root.markSuperseded(existing)
             } else {
-                root.history = [notification, ...root.history.filter(n => n.id !== notification.id)];
+                root.history = [notification, ...root.history.filter(n => n.id !== notification.id)]
                 if (!root.panelOpen && !notification.lastGeneration)
-                    root.unreadCount += 1;
+                    root.unreadCount += 1
             }
         }
 
         // Show/update floating popup unless DND is active or carried over from a previous reload
         if (!root.dnd && !notification.lastGeneration) {
-            const slotIdx = root.findPopupSlotIndexByKey(key);
-            const existingSlot = slotIdx >= 0 ? root.popupSlots[slotIdx] : null;
-            const shouldCoalescePopup = existingSlot !== null
-                && existingSlot.notification !== null
-                && existingSlot.notification.id !== notification.id
-                && (hasSyncHint || root.isWithinCoalesceWindow(existingSlot.notification, now));
+            const slotIdx = root.findPopupSlotIndexByKey(key)
+            const existingSlot = slotIdx >= 0 ? root.popupSlots[slotIdx] : null
+            const shouldCoalescePopup = existingSlot !== null && existingSlot.notification !== null && existingSlot.notification.id !== notification.id && (hasSyncHint || root.isWithinCoalesceWindow(existingSlot.notification, now))
 
             if (shouldCoalescePopup) {
-                const oldNotif = existingSlot.notification;
+                const oldNotif = existingSlot.notification
                 // Update persistent slot in place -> zero flicker, timer restarts
-                existingSlot.notification = notification;
-                existingSlot.updatedAt = now;
+                existingSlot.notification = notification
+                existingSlot.updatedAt = now
 
-                const nextPopups = root.popups.slice();
-                const oldPopupIdx = nextPopups.findIndex(n => n.id === oldNotif.id);
+                const nextPopups = root.popups.slice()
+                const oldPopupIdx = nextPopups.findIndex(n => n.id === oldNotif.id)
                 if (oldPopupIdx >= 0)
-                    nextPopups[oldPopupIdx] = notification;
+                    nextPopups[oldPopupIdx] = notification
                 else
-                    nextPopups.unshift(notification);
-                root.popups = nextPopups;
+                    nextPopups.unshift(notification)
+                root.popups = nextPopups
 
-                root.markSuperseded(oldNotif);
+                root.markSuperseded(oldNotif)
             } else {
                 // If an old slot with the same key existed outside the window, give it a unique key
-                const slotKey = existingSlot !== null ? `${key}#${notification.id}` : key;
+                const slotKey = existingSlot !== null ? `${key}#${notification.id}` : key
                 const slot = popupSlotComponent.createObject(root, {
                     slotKey: slotKey,
                     notification: notification,
                     updatedAt: now
-                });
-                root.popupSlots = [slot, ...root.popupSlots];
-                root.popups = [notification, ...root.popups.filter(n => n.id !== notification.id)];
+                })
+                root.popupSlots = [slot, ...root.popupSlots]
+                root.popups = [notification, ...root.popups.filter(n => n.id !== notification.id)]
             }
         }
 
         notification.closed.connect(reason => {
             if (root.supersededIds[notification.id]) {
-                const sup = Object.assign({}, root.supersededIds);
-                delete sup[notification.id];
-                root.supersededIds = sup;
-                return;
+                const sup = Object.assign({}, root.supersededIds)
+                delete sup[notification.id]
+                root.supersededIds = sup
+                return
             }
-            root.removeFromPopups(notification.id);
-            root.removeFromHistory(notification.id);
+            root.removeFromPopups(notification.id)
+            root.removeFromHistory(notification.id)
             if (root.replyFocusedId === notification.id)
-                root.replyFocusedId = -1;
+                root.replyFocusedId = -1
             if (root.replyFocusRequestId === notification.id)
-                root.replyFocusRequestId = -1;
-        });
+                root.replyFocusRequestId = -1
+        })
     }
 
     function timestampFor(id) {
-        return root.timestamps[id] || Date.now();
+        return root.timestamps[id] || Date.now()
     }
 
     function removeFromPopups(id) {
-        root.popups = root.popups.filter(n => n.id !== id);
-        const kept = [];
+        root.popups = root.popups.filter(n => n.id !== id)
+        const kept = []
         for (let i = 0; i < root.popupSlots.length; i++) {
-            const slot = root.popupSlots[i];
+            const slot = root.popupSlots[i]
             if (slot.notification && slot.notification.id === id) {
-                slot.destroy();
+                slot.destroy()
             } else {
-                kept.push(slot);
+                kept.push(slot)
             }
         }
-        root.popupSlots = kept;
+        root.popupSlots = kept
 
         if (root.replyFocusedId === id)
-            root.replyFocusedId = -1;
+            root.replyFocusedId = -1
         if (root.replyFocusRequestId === id)
-            root.replyFocusRequestId = -1;
+            root.replyFocusRequestId = -1
     }
 
     function clearPopupSlots() {
-        const old = root.popupSlots.slice();
-        root.popupSlots = [];
-        root.popups = [];
+        const old = root.popupSlots.slice()
+        root.popupSlots = []
+        root.popups = []
         for (let i = 0; i < old.length; i++) {
-            old[i].destroy();
+            old[i].destroy()
         }
     }
 
     function removeFromHistory(id) {
-        root.history = root.history.filter(n => n.id !== id);
+        root.history = root.history.filter(n => n.id !== id)
         if (root.unreadCount > root.history.length)
-            root.unreadCount = root.history.length;
+            root.unreadCount = root.history.length
     }
 
     function dismissPopup(notification) {
         if (!notification)
-            return;
-        root.removeFromPopups(notification.id);
+            return
+        root.removeFromPopups(notification.id)
     }
 
     function dismissNotification(notification) {
         if (!notification)
-            return;
-        root.removeFromPopups(notification.id);
-        root.removeFromHistory(notification.id);
-        notification.dismiss();
+            return
+        root.removeFromPopups(notification.id)
+        root.removeFromHistory(notification.id)
+        notification.dismiss()
     }
 
     function invokeDefaultAndDismiss(notification) {
         if (!notification)
-            return;
-        const actions = notification.actions;
+            return
+        const actions = notification.actions
         if (actions && actions.length > 0) {
-            let defaultAction = null;
+            let defaultAction = null
             for (let i = 0; i < actions.length; i++) {
                 if (actions[i].identifier === "default") {
-                    defaultAction = actions[i];
-                    break;
+                    defaultAction = actions[i]
+                    break
                 }
             }
             if (defaultAction)
-                defaultAction.invoke();
+                defaultAction.invoke()
         }
-        root.dismissNotification(notification);
+        root.dismissNotification(notification)
     }
 
     function replyToNotification(notification, replyText) {
         if (!notification)
-            return;
-        const trimmed = (replyText || "").trim();
+            return
+        const trimmed = (replyText || "").trim()
         if (trimmed.length === 0)
-            return;
-        notification.sendInlineReply(trimmed);
-        root.replyFocusedId = -1;
-        root.replyFocusRequestId = -1;
-        root.dismissNotification(notification);
+            return
+        notification.sendInlineReply(trimmed)
+        root.replyFocusedId = -1
+        root.replyFocusRequestId = -1
+        root.dismissNotification(notification)
     }
 
     function clearAll() {
-        const list = root.history.slice();
-        root.clearPopupSlots();
-        root.history = [];
-        root.unreadCount = 0;
-        root.replyFocusedId = -1;
-        root.replyFocusRequestId = -1;
+        const list = root.history.slice()
+        root.clearPopupSlots()
+        root.history = []
+        root.unreadCount = 0
+        root.replyFocusedId = -1
+        root.replyFocusRequestId = -1
         for (let i = 0; i < list.length; i++) {
-            list[i].dismiss();
+            list[i].dismiss()
         }
     }
 
     function toggleDnd() {
-        root.dnd = !root.dnd;
+        root.dnd = !root.dnd
         if (root.dnd) {
-            root.clearPopupSlots();
-            root.replyFocusedId = -1;
-            root.replyFocusRequestId = -1;
+            root.clearPopupSlots()
+            root.replyFocusedId = -1
+            root.replyFocusRequestId = -1
         }
     }
 
     function togglePanel() {
-        root.panelOpen = !root.panelOpen;
+        root.panelOpen = !root.panelOpen
         if (root.panelOpen) {
-            root.unreadCount = 0;
-            root.clearPopupSlots();
-            root.replyFocusedId = -1;
-            root.replyFocusRequestId = -1;
+            root.unreadCount = 0
+            root.clearPopupSlots()
+            root.replyFocusedId = -1
+            root.replyFocusRequestId = -1
         }
     }
 
     function closePanel() {
-        root.panelOpen = false;
+        root.panelOpen = false
     }
 
     function smartAction() {
         if (root.panelOpen) {
-            root.closePanel();
-            return;
+            root.closePanel()
+            return
         }
 
         if (root.popups.length > 0) {
-            let replyPopup = null;
+            let replyPopup = null
             for (let i = 0; i < root.popups.length; i++) {
                 if (root.popups[i].hasInlineReply) {
-                    replyPopup = root.popups[i];
-                    break;
+                    replyPopup = root.popups[i]
+                    break
                 }
             }
 
             if (replyPopup !== null) {
                 if (root.replyFocusedId === replyPopup.id) {
-                    root.replyFocusedId = -1;
-                    root.replyFocusRequestId = -1;
-                    root.dismissNotification(replyPopup);
+                    root.replyFocusedId = -1
+                    root.replyFocusRequestId = -1
+                    root.dismissNotification(replyPopup)
                 } else {
-                    root.replyFocusedId = replyPopup.id;
-                    root.replyFocusRequestId = replyPopup.id;
+                    root.replyFocusedId = replyPopup.id
+                    root.replyFocusRequestId = replyPopup.id
                 }
-                return;
+                return
             }
 
-            root.dismissNotification(root.popups[0]);
-            return;
+            root.dismissNotification(root.popups[0])
+            return
         }
 
-        root.togglePanel();
+        root.togglePanel()
     }
 
     function formatRelativeTime(epochMs) {
-        const diffSec = Math.max(0, Math.floor((Date.now() - epochMs) / 1000));
+        const diffSec = Math.max(0, Math.floor((Date.now() - epochMs) / 1000))
         if (diffSec < 60)
-            return "now";
-        const diffMin = Math.floor(diffSec / 60);
+            return "now"
+        const diffMin = Math.floor(diffSec / 60)
         if (diffMin < 60)
-            return `${diffMin}m`;
-        const diffHr = Math.floor(diffMin / 60);
+            return `${diffMin}m`
+        const diffHr = Math.floor(diffMin / 60)
         if (diffHr < 24)
-            return `${diffHr}h`;
-        return `${Math.floor(diffHr / 24)}d`;
+            return `${diffHr}h`
+        return `${Math.floor(diffHr / 24)}d`
     }
 
     IpcHandler {
         target: "notifications"
 
         function smartAction(): void {
-            root.smartAction();
+            root.smartAction()
         }
         function togglePanel(): void {
-            root.togglePanel();
+            root.togglePanel()
         }
         function toggleDnd(): void {
-            root.toggleDnd();
+            root.toggleDnd()
         }
         function clearAll(): void {
-            root.clearAll();
+            root.clearAll()
         }
     }
 }

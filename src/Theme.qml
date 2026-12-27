@@ -119,22 +119,10 @@ Singleton {
 
     function applyPalette(jsonText) {
         if (!jsonText || jsonText.trim().length === 0)
-            return;
-
+            return
         try {
-            const p = JSON.parse(jsonText);
-            const keys = [
-                "background", "onBackground",
-                "surface", "surfaceDim", "surfaceBright",
-                "surfaceContainerLowest", "surfaceContainerLow",
-                "surfaceContainer", "surfaceContainerHigh", "surfaceContainerHighest",
-                "onSurface", "onSurfaceVariant", "surfaceVariant",
-                "primary", "onPrimary", "primaryContainer", "onPrimaryContainer",
-                "secondary", "onSecondary", "secondaryContainer", "onSecondaryContainer",
-                "tertiary", "onTertiary", "tertiaryContainer", "onTertiaryContainer",
-                "error", "onError", "errorContainer", "onErrorContainer",
-                "outline", "outlineVariant", "shadow", "scrim"
-            ];
+            const p = JSON.parse(jsonText)
+            const keys = ["background", "onBackground", "surface", "surfaceDim", "surfaceBright", "surfaceContainerLowest", "surfaceContainerLow", "surfaceContainer", "surfaceContainerHigh", "surfaceContainerHighest", "onSurface", "onSurfaceVariant", "surfaceVariant", "primary", "onPrimary", "primaryContainer", "onPrimaryContainer", "secondary", "onSecondary", "secondaryContainer", "onSecondaryContainer", "tertiary", "onTertiary", "tertiaryContainer", "onTertiaryContainer", "error", "onError", "errorContainer", "onErrorContainer", "outline", "outlineVariant", "shadow", "scrim"]
             const keyMap = {
                 onBackground: "on_background",
                 onSurface: "on_surface",
@@ -147,20 +135,20 @@ Singleton {
                 onTertiaryContainer: "on_tertiary_container",
                 onError: "on_error",
                 onErrorContainer: "on_error_container"
-            };
+            }
             for (const key of keys) {
                 if (typeof p[key] === "string" && p[key].length > 0) {
-                    const targetKey = keyMap[key] || key;
-                    root[targetKey] = p[key];
+                    const targetKey = keyMap[key] || key
+                    root[targetKey] = p[key]
                 }
             }
         } catch (err) {
-            console.warn("Theme: failed to parse matugen colors:", err);
+            console.warn("Theme: failed to parse matugen colors:", err)
         }
     }
 
     function reload() {
-        colorsFile.reload();
+        colorsFile.reload()
     }
 
     // Automatically watches matugen output file and hot-reloads colors with zero flicker
@@ -172,7 +160,7 @@ Singleton {
         onFileChanged: reload()
         onLoaded: root.applyPalette(text())
         onLoadFailed: err => {
-            // Silently keep fallback M3 palette if matugen hasn't generated the file yet
+        // Silently keep fallback M3 palette if matugen hasn't generated the file yet
         }
     }
 
@@ -180,24 +168,99 @@ Singleton {
     IpcHandler {
         target: "theme"
         function reload(): void {
-            root.reload();
+            root.reload()
         }
     }
 
     // Smooth tonal transitions when wallpaper palette updates
-    Behavior on surfaceContainer { ColorAnimation { duration: root.animColor; easing.type: Easing.OutCubic } }
-    Behavior on surfaceContainerHigh { ColorAnimation { duration: root.animColor; easing.type: Easing.OutCubic } }
-    Behavior on surfaceContainerHighest { ColorAnimation { duration: root.animColor; easing.type: Easing.OutCubic } }
-    Behavior on on_surface { ColorAnimation { duration: root.animColor; easing.type: Easing.OutCubic } }
-    Behavior on on_surface_variant { ColorAnimation { duration: root.animColor; easing.type: Easing.OutCubic } }
-    Behavior on primary { ColorAnimation { duration: root.animColor; easing.type: Easing.OutCubic } }
-    Behavior on on_primary { ColorAnimation { duration: root.animColor; easing.type: Easing.OutCubic } }
-    Behavior on primaryContainer { ColorAnimation { duration: root.animColor; easing.type: Easing.OutCubic } }
-    Behavior on on_primary_container { ColorAnimation { duration: root.animColor; easing.type: Easing.OutCubic } }
-    Behavior on secondaryContainer { ColorAnimation { duration: root.animColor; easing.type: Easing.OutCubic } }
-    Behavior on on_secondary_container { ColorAnimation { duration: root.animColor; easing.type: Easing.OutCubic } }
-    Behavior on outlineVariant { ColorAnimation { duration: root.animColor; easing.type: Easing.OutCubic } }
-    Behavior on error { ColorAnimation { duration: root.animColor; easing.type: Easing.OutCubic } }
-    Behavior on errorContainer { ColorAnimation { duration: root.animColor; easing.type: Easing.OutCubic } }
-    Behavior on on_error_container { ColorAnimation { duration: root.animColor; easing.type: Easing.OutCubic } }
+    Behavior on surfaceContainer {
+        ColorAnimation {
+            duration: root.animColor
+            easing.type: Easing.OutCubic
+        }
+    }
+    Behavior on surfaceContainerHigh {
+        ColorAnimation {
+            duration: root.animColor
+            easing.type: Easing.OutCubic
+        }
+    }
+    Behavior on surfaceContainerHighest {
+        ColorAnimation {
+            duration: root.animColor
+            easing.type: Easing.OutCubic
+        }
+    }
+    Behavior on on_surface {
+        ColorAnimation {
+            duration: root.animColor
+            easing.type: Easing.OutCubic
+        }
+    }
+    Behavior on on_surface_variant {
+        ColorAnimation {
+            duration: root.animColor
+            easing.type: Easing.OutCubic
+        }
+    }
+    Behavior on primary {
+        ColorAnimation {
+            duration: root.animColor
+            easing.type: Easing.OutCubic
+        }
+    }
+    Behavior on on_primary {
+        ColorAnimation {
+            duration: root.animColor
+            easing.type: Easing.OutCubic
+        }
+    }
+    Behavior on primaryContainer {
+        ColorAnimation {
+            duration: root.animColor
+            easing.type: Easing.OutCubic
+        }
+    }
+    Behavior on on_primary_container {
+        ColorAnimation {
+            duration: root.animColor
+            easing.type: Easing.OutCubic
+        }
+    }
+    Behavior on secondaryContainer {
+        ColorAnimation {
+            duration: root.animColor
+            easing.type: Easing.OutCubic
+        }
+    }
+    Behavior on on_secondary_container {
+        ColorAnimation {
+            duration: root.animColor
+            easing.type: Easing.OutCubic
+        }
+    }
+    Behavior on outlineVariant {
+        ColorAnimation {
+            duration: root.animColor
+            easing.type: Easing.OutCubic
+        }
+    }
+    Behavior on error {
+        ColorAnimation {
+            duration: root.animColor
+            easing.type: Easing.OutCubic
+        }
+    }
+    Behavior on errorContainer {
+        ColorAnimation {
+            duration: root.animColor
+            easing.type: Easing.OutCubic
+        }
+    }
+    Behavior on on_error_container {
+        ColorAnimation {
+            duration: root.animColor
+            easing.type: Easing.OutCubic
+        }
+    }
 }

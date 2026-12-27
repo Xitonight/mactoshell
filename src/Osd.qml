@@ -16,28 +16,26 @@ Singleton {
 
     readonly property real progress: {
         if (muted || maxValue <= 0)
-            return 0;
-        return Math.max(0, Math.min(1, value / maxValue));
+            return 0
+        return Math.max(0, Math.min(1, value / maxValue))
     }
 
     function show(iconName, val, maxVal, labelText, isMuted) {
-        const safeMax = (typeof maxVal === "number" && maxVal > 0) ? maxVal : 100;
-        const safeVal = (typeof val === "number" && !isNaN(val)) ? Math.max(0, val) : 0;
+        const safeMax = (typeof maxVal === "number" && maxVal > 0) ? maxVal : 100
+        const safeVal = (typeof val === "number" && !isNaN(val)) ? Math.max(0, val) : 0
 
-        root.icon = (typeof iconName === "string" && iconName.length > 0) ? iconName : "tune";
-        root.maxValue = safeMax;
-        root.value = safeVal;
-        root.muted = Boolean(isMuted);
-        root.label = (typeof labelText === "string" && labelText.length > 0)
-            ? labelText
-            : (root.muted ? "Mute" : `${Math.round(safeVal)}%`);
-        root.shown = true;
-        hideTimer.restart();
+        root.icon = (typeof iconName === "string" && iconName.length > 0) ? iconName : "tune"
+        root.maxValue = safeMax
+        root.value = safeVal
+        root.muted = Boolean(isMuted)
+        root.label = (typeof labelText === "string" && labelText.length > 0) ? labelText : (root.muted ? "Mute" : `${Math.round(safeVal)}%`)
+        root.shown = true
+        hideTimer.restart()
     }
 
     function hide() {
-        hideTimer.stop();
-        root.shown = false;
+        hideTimer.stop()
+        root.shown = false
     }
 
     Timer {
@@ -53,11 +51,11 @@ Singleton {
         target: "osd"
 
         function display(icon: string, value: real, maxValue: real, label: string, muted: bool): void {
-            root.show(icon, value, maxValue, label, muted);
+            root.show(icon, value, maxValue, label, muted)
         }
 
         function hide(): void {
-            root.hide();
+            root.hide()
         }
     }
 }

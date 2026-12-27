@@ -16,10 +16,10 @@ Rectangle {
 
     readonly property string labelText: {
         if (state === "ethernet")
-            return connectionName.length > 0 ? connectionName : "Ethernet";
+            return connectionName.length > 0 ? connectionName : "Ethernet"
         if (state === "wifi")
-            return connectionName.length > 0 ? connectionName : "Wi-Fi";
-        return "Offline";
+            return connectionName.length > 0 ? connectionName : "Wi-Fi"
+        return "Offline"
     }
     readonly property bool expanded: area.containsMouse
 
@@ -32,15 +32,41 @@ Rectangle {
     clip: true
     color: state === "disconnected" ? Theme.errorContainer : Theme.surfaceContainerHigh
 
-    Behavior on topLeftRadius { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
-    Behavior on bottomLeftRadius { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
-    Behavior on topRightRadius { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
-    Behavior on bottomRightRadius { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
+    Behavior on topLeftRadius {
+        NumberAnimation {
+            duration: Theme.animFast
+            easing.type: Easing.OutCubic
+        }
+    }
+    Behavior on bottomLeftRadius {
+        NumberAnimation {
+            duration: Theme.animFast
+            easing.type: Easing.OutCubic
+        }
+    }
+    Behavior on topRightRadius {
+        NumberAnimation {
+            duration: Theme.animFast
+            easing.type: Easing.OutCubic
+        }
+    }
+    Behavior on bottomRightRadius {
+        NumberAnimation {
+            duration: Theme.animFast
+            easing.type: Easing.OutCubic
+        }
+    }
     Behavior on implicitWidth {
-        NumberAnimation { duration: Theme.animNormal; easing.type: Easing.OutCubic }
+        NumberAnimation {
+            duration: Theme.animNormal
+            easing.type: Easing.OutCubic
+        }
     }
     Behavior on color {
-        ColorAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic }
+        ColorAnimation {
+            duration: Theme.animFast
+            easing.type: Easing.OutCubic
+        }
     }
 
     Rectangle {
@@ -52,7 +78,9 @@ Rectangle {
         color: root.state === "disconnected" ? Theme.on_error_container : Theme.on_surface
         opacity: area.pressed ? Theme.statePressed : (area.containsMouse ? Theme.stateHover : 0)
         Behavior on opacity {
-            NumberAnimation { duration: Theme.animFast }
+            NumberAnimation {
+                duration: Theme.animFast
+            }
         }
     }
 
@@ -61,24 +89,24 @@ Rectangle {
         command: ["nmcli", "-t", "-f", "TYPE,STATE,CONNECTION", "device"]
         stdout: StdioCollector {
             onStreamFinished: {
-                const lines = this.text.split("\n");
-                let foundType = "disconnected";
-                let foundName = "";
+                const lines = this.text.split("\n")
+                let foundType = "disconnected"
+                let foundName = ""
                 for (const line of lines) {
-                    const parts = line.split(":");
+                    const parts = line.split(":")
                     if (parts.length >= 3 && parts[1] === "connected") {
                         if (parts[0] === "ethernet") {
-                            foundType = "ethernet";
-                            foundName = parts[2];
-                            break;
+                            foundType = "ethernet"
+                            foundName = parts[2]
+                            break
                         } else if (parts[0] === "wifi") {
-                            foundType = "wifi";
-                            foundName = parts[2];
+                            foundType = "wifi"
+                            foundName = parts[2]
                         }
                     }
                 }
-                root.state = foundType;
-                root.connectionName = foundName;
+                root.state = foundType
+                root.connectionName = foundName
             }
         }
     }
@@ -90,7 +118,7 @@ Rectangle {
         triggeredOnStart: true
         onTriggered: {
             if (!nmProc.running)
-                nmProc.running = true;
+                nmProc.running = true
         }
     }
 
@@ -102,10 +130,10 @@ Rectangle {
         Text {
             text: {
                 if (root.state === "ethernet")
-                    return "lan";
+                    return "lan"
                 if (root.state === "wifi")
-                    return "wifi";
-                return "wifi_off";
+                    return "wifi"
+                return "wifi_off"
             }
             color: root.state === "disconnected" ? Theme.on_error_container : Theme.primary
             font.family: Theme.iconFontFamily
@@ -131,7 +159,7 @@ Rectangle {
         cursorShape: Qt.PointingHandCursor
         onClicked: {
             if (!nmProc.running)
-                nmProc.running = true;
+                nmProc.running = true
         }
     }
 }

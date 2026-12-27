@@ -47,12 +47,35 @@ Rectangle {
     bottomRightRadius: rightRadius
     color: muted ? Theme.errorContainer : Theme.surfaceContainerHigh
 
-    Behavior on topLeftRadius { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
-    Behavior on bottomLeftRadius { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
-    Behavior on topRightRadius { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
-    Behavior on bottomRightRadius { NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic } }
+    Behavior on topLeftRadius {
+        NumberAnimation {
+            duration: Theme.animFast
+            easing.type: Easing.OutCubic
+        }
+    }
+    Behavior on bottomLeftRadius {
+        NumberAnimation {
+            duration: Theme.animFast
+            easing.type: Easing.OutCubic
+        }
+    }
+    Behavior on topRightRadius {
+        NumberAnimation {
+            duration: Theme.animFast
+            easing.type: Easing.OutCubic
+        }
+    }
+    Behavior on bottomRightRadius {
+        NumberAnimation {
+            duration: Theme.animFast
+            easing.type: Easing.OutCubic
+        }
+    }
     Behavior on color {
-        ColorAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic }
+        ColorAnimation {
+            duration: Theme.animFast
+            easing.type: Easing.OutCubic
+        }
     }
 
     // M3 State Layer
@@ -65,7 +88,9 @@ Rectangle {
         color: root.muted ? Theme.on_error_container : Theme.on_surface
         opacity: area.pressed ? Theme.statePressed : (area.containsMouse ? Theme.stateHover : 0)
         Behavior on opacity {
-            NumberAnimation { duration: Theme.animFast }
+            NumberAnimation {
+                duration: Theme.animFast
+            }
         }
     }
 
@@ -78,12 +103,12 @@ Rectangle {
         Text {
             text: {
                 if (root.muted || root.percent === 0)
-                    return "volume_off";
+                    return "volume_off"
                 if (root.percent < 33)
-                    return "volume_mute";
+                    return "volume_mute"
                 if (root.percent < 66)
-                    return "volume_down";
-                return "volume_up";
+                    return "volume_down"
+                return "volume_up"
             }
             color: root.muted ? Theme.on_error_container : Theme.primary
             font.family: Theme.iconFontFamily
@@ -98,7 +123,9 @@ Rectangle {
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSizeLabelMedium
             font.weight: Font.Medium
-            font.features: ({ "tnum": 1 })
+            font.features: ({
+                    "tnum": 1
+                })
         }
     }
 
@@ -124,7 +151,10 @@ Rectangle {
             color: Theme.primary
 
             Behavior on width {
-                NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic }
+                NumberAnimation {
+                    duration: Theme.animFast
+                    easing.type: Easing.OutCubic
+                }
             }
         }
     }
@@ -136,13 +166,13 @@ Rectangle {
         cursorShape: Qt.PointingHandCursor
         onClicked: {
             if (root.ready)
-                root.sink.audio.muted = !root.sink.audio.muted;
+                root.sink.audio.muted = !root.sink.audio.muted
         }
         onWheel: wheel => {
             if (!root.ready)
-                return;
-            const delta = wheel.angleDelta.y > 0 ? 0.05 : -0.05;
-            root.sink.audio.volume = Math.max(0, Math.min(1.5, root.sink.audio.volume + delta));
+                return
+            const delta = wheel.angleDelta.y > 0 ? 0.05 : -0.05
+            root.sink.audio.volume = Math.max(0, Math.min(1.5, root.sink.audio.volume + delta))
         }
     }
 }

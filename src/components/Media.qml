@@ -8,12 +8,12 @@ Rectangle {
     id: root
 
     readonly property var player: {
-        const players = Mpris.players.values;
+        const players = Mpris.players.values
         for (let i = 0; i < players.length; i++) {
             if (players[i].isPlaying)
-                return players[i];
+                return players[i]
         }
-        return players.length > 0 ? players[0] : null;
+        return players.length > 0 ? players[0] : null
     }
 
     readonly property bool isPlaying: player !== null && player.isPlaying
@@ -22,9 +22,9 @@ Rectangle {
 
     function updateProgress() {
         if (player && player.length > 0)
-            progress = Math.max(0, Math.min(1, player.position / player.length));
+            progress = Math.max(0, Math.min(1, player.position / player.length))
         else
-            progress = 0;
+            progress = 0
     }
 
     onPlayerChanged: updateProgress()
@@ -36,10 +36,16 @@ Rectangle {
     color: isPlaying ? Theme.secondaryContainer : Theme.surfaceContainerHigh
 
     Behavior on implicitWidth {
-        NumberAnimation { duration: Theme.animNormal; easing.type: Easing.OutCubic }
+        NumberAnimation {
+            duration: Theme.animNormal
+            easing.type: Easing.OutCubic
+        }
     }
     Behavior on color {
-        ColorAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic }
+        ColorAnimation {
+            duration: Theme.animFast
+            easing.type: Easing.OutCubic
+        }
     }
 
     // Keep track progress smoothly refreshed while playing
@@ -58,7 +64,9 @@ Rectangle {
         color: root.isPlaying ? Theme.on_secondary_container : Theme.on_surface
         opacity: area.pressed ? Theme.statePressed : (area.containsMouse ? Theme.stateHover : 0)
         Behavior on opacity {
-            NumberAnimation { duration: Theme.animFast }
+            NumberAnimation {
+                duration: Theme.animFast
+            }
         }
     }
 
@@ -78,9 +86,21 @@ Rectangle {
 
             Repeater {
                 model: [
-                    { min: 4, max: 12, dur: 520 },
-                    { min: 5, max: 15, dur: 410 },
-                    { min: 3, max: 10, dur: 610 }
+                    {
+                        min: 4,
+                        max: 12,
+                        dur: 520
+                    },
+                    {
+                        min: 5,
+                        max: 15,
+                        dur: 410
+                    },
+                    {
+                        min: 3,
+                        max: 10,
+                        dur: 610
+                    }
                 ]
 
                 delegate: Rectangle {
@@ -160,7 +180,10 @@ Rectangle {
             color: Theme.primary
 
             Behavior on width {
-                NumberAnimation { duration: 400; easing.type: Easing.OutCubic }
+                NumberAnimation {
+                    duration: 400
+                    easing.type: Easing.OutCubic
+                }
             }
         }
     }
@@ -173,11 +196,11 @@ Rectangle {
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         onClicked: mouse => {
             if (!root.player)
-                return;
+                return
             if (mouse.button === Qt.LeftButton && root.player.canTogglePlaying)
-                root.player.togglePlaying();
+                root.player.togglePlaying()
             else if (mouse.button === Qt.RightButton && root.player.canGoNext)
-                root.player.next();
+                root.player.next()
         }
     }
 }

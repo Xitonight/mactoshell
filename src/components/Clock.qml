@@ -14,10 +14,16 @@ Rectangle {
     color: Theme.surfaceContainerHigh
 
     Behavior on implicitWidth {
-        NumberAnimation { duration: Theme.animNormal; easing.type: Easing.OutCubic }
+        NumberAnimation {
+            duration: Theme.animNormal
+            easing.type: Easing.OutCubic
+        }
     }
     Behavior on color {
-        ColorAnimation { duration: Theme.animColor; easing.type: Easing.OutCubic }
+        ColorAnimation {
+            duration: Theme.animColor
+            easing.type: Easing.OutCubic
+        }
     }
 
     // M3 State Layer
@@ -27,7 +33,10 @@ Rectangle {
         color: Theme.on_surface
         opacity: mouse.pressed ? Theme.statePressed : (mouse.containsMouse ? Theme.stateHover : 0)
         Behavior on opacity {
-            NumberAnimation { duration: Theme.animFast; easing.type: Easing.OutCubic }
+            NumberAnimation {
+                duration: Theme.animFast
+                easing.type: Easing.OutCubic
+            }
         }
     }
 
@@ -47,7 +56,9 @@ Rectangle {
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeTitleSmall
                 font.weight: Font.Bold
-                font.features: ({ "tnum": 1 })
+                font.features: ({
+                        "tnum": 1
+                    })
                 anchors.verticalCenter: parent.verticalCenter
             }
 
@@ -68,7 +79,9 @@ Rectangle {
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeTitleSmall
                 font.weight: Font.DemiBold
-                font.features: ({ "tnum": 1 })
+                font.features: ({
+                        "tnum": 1
+                    })
                 anchors.verticalCenter: parent.verticalCenter
             }
 
@@ -91,7 +104,9 @@ Rectangle {
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeLabelMedium
                 font.weight: Font.Medium
-                font.features: ({ "tnum": 1 })
+                font.features: ({
+                        "tnum": 1
+                    })
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.verticalCenterOffset: 0.5
             }

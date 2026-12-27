@@ -9,7 +9,7 @@ PROC_PATTERN="^${QUICKSHELL} -p ${SHARE_DIR}"
 # Load NixOS / Home Manager generated env files immediately (no re-login required).
 # Existing environment variables always take precedence over config files.
 for env_file in "${XDG_CONFIG_HOME:-$HOME/.config}/mactoshell/env" "/etc/mactoshell/env"; do
-  if [[ -r "$env_file" ]]; then
+  if [[ -r $env_file ]]; then
     # shellcheck source=/dev/null
     source "$env_file"
   fi
@@ -70,7 +70,7 @@ ipc_call() {
 }
 
 read_volume() {
-  if [[ -n "${MACTOSHELL_VOLUME_GET:-}" ]]; then
+  if [[ -n ${MACTOSHELL_VOLUME_GET:-} ]]; then
     bash -c "$MACTOSHELL_VOLUME_GET"
     return
   fi
@@ -86,7 +86,7 @@ read_volume() {
 }
 
 read_brightness() {
-  if [[ -n "${MACTOSHELL_BRIGHTNESS_GET:-}" ]]; then
+  if [[ -n ${MACTOSHELL_BRIGHTNESS_GET:-} ]]; then
     bash -c "$MACTOSHELL_BRIGHTNESS_GET"
     return
   fi
@@ -102,13 +102,13 @@ run_action_cmd() {
   local fallback_bin="$2"
   local env_name="$3"
 
-  if [[ -z "$cmd_str" ]]; then
+  if [[ -z $cmd_str ]]; then
     echo "mactoshell: empty command for ${env_name}" >&2
     exit 1
   fi
 
   # Check default binary availability only when using built-in defaults
-  if [[ -n "$fallback_bin" ]] && ! command -v "$fallback_bin" >/dev/null 2>&1; then
+  if [[ -n $fallback_bin ]] && ! command -v "$fallback_bin" >/dev/null 2>&1; then
     echo "mactoshell: '${fallback_bin}' not found. Install it or set ${env_name}." >&2
     exit 1
   fi
@@ -122,13 +122,13 @@ handle_osd_volume() {
     shift
   fi
 
-  if [[ "$action" == "--" ]]; then
+  if [[ $action == "--" ]]; then
     if [[ $# -eq 0 ]]; then
       echo "mactoshell: missing command after '--'" >&2
       exit 1
     fi
     "$@"
-  elif [[ "${1:-}" == "--" ]]; then
+  elif [[ ${1:-} == "--" ]]; then
     shift
     if [[ $# -eq 0 ]]; then
       echo "mactoshell: missing command after '--'" >&2
@@ -137,82 +137,82 @@ handle_osd_volume() {
     "$@"
   else
     case "$action" in
-      up)
-        local cur_pct=0 cur_muted=0
-        read -r cur_pct cur_muted < <(read_volume)
-        cur_pct="${cur_pct:-0}"
+    up)
+      local cur_pct=0 cur_muted=0
+      read -r cur_pct cur_muted < <(read_volume)
+      cur_pct="${cur_pct:-0}"
 
-        if (( cur_pct < 100 )); then
-          rm -f "$BOOST_STATE_FILE"
-          if [[ -n "${MACTOSHELL_VOLUME_UP:-}" ]]; then
-            run_action_cmd "$MACTOSHELL_VOLUME_UP" "" "MACTOSHELL_VOLUME_UP"
-          else
-            run_action_cmd "wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+" "wpctl" "MACTOSHELL_VOLUME_UP"
-          fi
+      if ((cur_pct < 100)); then
+        rm -f "$BOOST_STATE_FILE"
+        if [[ -n ${MACTOSHELL_VOLUME_UP:-} ]]; then
+          run_action_cmd "$MACTOSHELL_VOLUME_UP" "" "MACTOSHELL_VOLUME_UP"
         else
-          # At or above 100%: require rapid triple-tap to unlock boost command
-          local boost_cmd="" boost_fallback=""
-          if [[ -n "${MACTOSHELL_VOLUME_BOOST_UP:-}" ]]; then
-            boost_cmd="$MACTOSHELL_VOLUME_BOOST_UP"
-          elif [[ -z "${MACTOSHELL_VOLUME_UP:-}" ]]; then
-            boost_cmd="wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+"
-            boost_fallback="wpctl"
+          run_action_cmd "wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+" "wpctl" "MACTOSHELL_VOLUME_UP"
+        fi
+      else
+        # At or above 100%: require rapid triple-tap to unlock boost command
+        local boost_cmd="" boost_fallback=""
+        if [[ -n ${MACTOSHELL_VOLUME_BOOST_UP:-} ]]; then
+          boost_cmd="$MACTOSHELL_VOLUME_BOOST_UP"
+        elif [[ -z ${MACTOSHELL_VOLUME_UP:-} ]]; then
+          boost_cmd="wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+"
+          boost_fallback="wpctl"
+        fi
+
+        if [[ -n $boost_cmd ]]; then
+          local now_ms last_ms=0 taps=0 unlocked=0
+          now_ms="$(date +%s%3N)"
+          if [[ -r $BOOST_STATE_FILE ]]; then
+            read -r last_ms taps unlocked <"$BOOST_STATE_FILE" || true
+            last_ms="${last_ms:-0}"
+            taps="${taps:-0}"
+            unlocked="${unlocked:-0}"
           fi
 
-          if [[ -n "$boost_cmd" ]]; then
-            local now_ms last_ms=0 taps=0 unlocked=0
-            now_ms="$(date +%s%3N)"
-            if [[ -r "$BOOST_STATE_FILE" ]]; then
-              read -r last_ms taps unlocked < "$BOOST_STATE_FILE" || true
-              last_ms="${last_ms:-0}"
-              taps="${taps:-0}"
-              unlocked="${unlocked:-0}"
-            fi
-
-            local elapsed=$(( now_ms - last_ms ))
-            if (( unlocked == 1 && elapsed <= BOOST_UNLOCK_WINDOW_MS )); then
-              printf '%s %s %s\n' "$now_ms" "$taps" "1" > "$BOOST_STATE_FILE"
+          local elapsed=$((now_ms - last_ms))
+          if ((unlocked == 1 && elapsed <= BOOST_UNLOCK_WINDOW_MS)); then
+            printf '%s %s %s\n' "$now_ms" "$taps" "1" >"$BOOST_STATE_FILE"
+            run_action_cmd "$boost_cmd" "$boost_fallback" "MACTOSHELL_VOLUME_BOOST_UP"
+          elif ((elapsed < BOOST_MIN_GAP_MS)); then
+            # Key repeat (held key): reset timestamp without counting as a deliberate tap
+            printf '%s %s %s\n' "$now_ms" "$taps" "0" >"$BOOST_STATE_FILE"
+          elif ((elapsed <= BOOST_TAP_WINDOW_MS)); then
+            taps=$((taps + 1))
+            if ((taps >= BOOST_TAPS_REQUIRED)); then
+              printf '%s %s %s\n' "$now_ms" "$taps" "1" >"$BOOST_STATE_FILE"
               run_action_cmd "$boost_cmd" "$boost_fallback" "MACTOSHELL_VOLUME_BOOST_UP"
-            elif (( elapsed < BOOST_MIN_GAP_MS )); then
-              # Key repeat (held key): reset timestamp without counting as a deliberate tap
-              printf '%s %s %s\n' "$now_ms" "$taps" "0" > "$BOOST_STATE_FILE"
-            elif (( elapsed <= BOOST_TAP_WINDOW_MS )); then
-              taps=$(( taps + 1 ))
-              if (( taps >= BOOST_TAPS_REQUIRED )); then
-                printf '%s %s %s\n' "$now_ms" "$taps" "1" > "$BOOST_STATE_FILE"
-                run_action_cmd "$boost_cmd" "$boost_fallback" "MACTOSHELL_VOLUME_BOOST_UP"
-              else
-                printf '%s %s %s\n' "$now_ms" "$taps" "0" > "$BOOST_STATE_FILE"
-              fi
             else
-              printf '%s %s %s\n' "$now_ms" "1" "0" > "$BOOST_STATE_FILE"
+              printf '%s %s %s\n' "$now_ms" "$taps" "0" >"$BOOST_STATE_FILE"
             fi
+          else
+            printf '%s %s %s\n' "$now_ms" "1" "0" >"$BOOST_STATE_FILE"
           fi
         fi
-        ;;
-      down)
-        rm -f "$BOOST_STATE_FILE"
-        if [[ -n "${MACTOSHELL_VOLUME_DOWN:-}" ]]; then
-          run_action_cmd "$MACTOSHELL_VOLUME_DOWN" "" "MACTOSHELL_VOLUME_DOWN"
-        else
-          run_action_cmd "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-" "wpctl" "MACTOSHELL_VOLUME_DOWN"
-        fi
-        ;;
-      mute)
-        rm -f "$BOOST_STATE_FILE"
-        if [[ -n "${MACTOSHELL_VOLUME_MUTE:-}" ]]; then
-          run_action_cmd "$MACTOSHELL_VOLUME_MUTE" "" "MACTOSHELL_VOLUME_MUTE"
-        else
-          run_action_cmd "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle" "wpctl" "MACTOSHELL_VOLUME_MUTE"
-        fi
-        ;;
-      show)
-        ;;
-      *)
-        echo "Unknown osd volume action: $action" >&2
-        usage
-        exit 1
-        ;;
+      fi
+      ;;
+    down)
+      rm -f "$BOOST_STATE_FILE"
+      if [[ -n ${MACTOSHELL_VOLUME_DOWN:-} ]]; then
+        run_action_cmd "$MACTOSHELL_VOLUME_DOWN" "" "MACTOSHELL_VOLUME_DOWN"
+      else
+        run_action_cmd "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-" "wpctl" "MACTOSHELL_VOLUME_DOWN"
+      fi
+      ;;
+    mute)
+      rm -f "$BOOST_STATE_FILE"
+      if [[ -n ${MACTOSHELL_VOLUME_MUTE:-} ]]; then
+        run_action_cmd "$MACTOSHELL_VOLUME_MUTE" "" "MACTOSHELL_VOLUME_MUTE"
+      else
+        run_action_cmd "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle" "wpctl" "MACTOSHELL_VOLUME_MUTE"
+      fi
+      ;;
+    show)
+      ;;
+    *)
+      echo "Unknown osd volume action: $action" >&2
+      usage
+      exit 1
+      ;;
     esac
   fi
 
@@ -221,18 +221,18 @@ handle_osd_volume() {
   pct="${pct:-0}"
   muted_num="${muted_num:-0}"
 
-  if [[ "$muted_num" == "1" || "$muted_num" == "true" ]]; then
+  if [[ $muted_num == "1" || $muted_num == "true" ]]; then
     muted_bool="true"
     icon="volume_off"
     label="Mute"
   else
     muted_bool="false"
     label="${pct}%"
-    if (( pct <= 0 )); then
+    if ((pct <= 0)); then
       icon="volume_off"
-    elif (( pct < 33 )); then
+    elif ((pct < 33)); then
       icon="volume_mute"
-    elif (( pct < 66 )); then
+    elif ((pct < 66)); then
       icon="volume_down"
     else
       icon="volume_up"
@@ -248,13 +248,13 @@ handle_osd_brightness() {
     shift
   fi
 
-  if [[ "$action" == "--" ]]; then
+  if [[ $action == "--" ]]; then
     if [[ $# -eq 0 ]]; then
       echo "mactoshell: missing command after '--'" >&2
       exit 1
     fi
     "$@"
-  elif [[ "${1:-}" == "--" ]]; then
+  elif [[ ${1:-} == "--" ]]; then
     shift
     if [[ $# -eq 0 ]]; then
       echo "mactoshell: missing command after '--'" >&2
@@ -263,27 +263,27 @@ handle_osd_brightness() {
     "$@"
   else
     case "$action" in
-      up)
-        if [[ -n "${MACTOSHELL_BRIGHTNESS_UP:-}" ]]; then
-          run_action_cmd "$MACTOSHELL_BRIGHTNESS_UP" "" "MACTOSHELL_BRIGHTNESS_UP"
-        else
-          run_action_cmd "brightnessctl set +5%" "brightnessctl" "MACTOSHELL_BRIGHTNESS_UP"
-        fi
-        ;;
-      down)
-        if [[ -n "${MACTOSHELL_BRIGHTNESS_DOWN:-}" ]]; then
-          run_action_cmd "$MACTOSHELL_BRIGHTNESS_DOWN" "" "MACTOSHELL_BRIGHTNESS_DOWN"
-        else
-          run_action_cmd "brightnessctl set 5%-" "brightnessctl" "MACTOSHELL_BRIGHTNESS_DOWN"
-        fi
-        ;;
-      show)
-        ;;
-      *)
-        echo "Unknown osd brightness action: $action" >&2
-        usage
-        exit 1
-        ;;
+    up)
+      if [[ -n ${MACTOSHELL_BRIGHTNESS_UP:-} ]]; then
+        run_action_cmd "$MACTOSHELL_BRIGHTNESS_UP" "" "MACTOSHELL_BRIGHTNESS_UP"
+      else
+        run_action_cmd "brightnessctl set +5%" "brightnessctl" "MACTOSHELL_BRIGHTNESS_UP"
+      fi
+      ;;
+    down)
+      if [[ -n ${MACTOSHELL_BRIGHTNESS_DOWN:-} ]]; then
+        run_action_cmd "$MACTOSHELL_BRIGHTNESS_DOWN" "" "MACTOSHELL_BRIGHTNESS_DOWN"
+      else
+        run_action_cmd "brightnessctl set 5%-" "brightnessctl" "MACTOSHELL_BRIGHTNESS_DOWN"
+      fi
+      ;;
+    show)
+      ;;
+    *)
+      echo "Unknown osd brightness action: $action" >&2
+      usage
+      exit 1
+      ;;
     esac
   fi
 
@@ -291,9 +291,9 @@ handle_osd_brightness() {
   read -r pct < <(read_brightness)
   pct="${pct:-0}"
 
-  if (( pct < 33 )); then
+  if ((pct < 33)); then
     icon="brightness_low"
-  elif (( pct < 66 )); then
+  elif ((pct < 66)); then
     icon="brightness_medium"
   else
     icon="brightness_high"
@@ -311,36 +311,36 @@ handle_osd_show() {
 
   while [[ $# -gt 0 ]]; do
     case "$1" in
-      --icon)
-        icon="${2:?Missing value for --icon}"
-        shift 2
-        ;;
-      --value)
-        value="${2:?Missing value for --value}"
-        shift 2
-        ;;
-      --max)
-        max="${2:?Missing value for --max}"
-        shift 2
-        ;;
-      --label)
-        label="${2:?Missing value for --label}"
-        shift 2
-        ;;
-      --muted)
-        muted="true"
-        shift
-        ;;
-      *)
-        echo "Unknown option for 'osd show': $1" >&2
-        usage
-        exit 1
-        ;;
+    --icon)
+      icon="${2:?Missing value for --icon}"
+      shift 2
+      ;;
+    --value)
+      value="${2:?Missing value for --value}"
+      shift 2
+      ;;
+    --max)
+      max="${2:?Missing value for --max}"
+      shift 2
+      ;;
+    --label)
+      label="${2:?Missing value for --label}"
+      shift 2
+      ;;
+    --muted)
+      muted="true"
+      shift
+      ;;
+    *)
+      echo "Unknown option for 'osd show': $1" >&2
+      usage
+      exit 1
+      ;;
     esac
   done
 
-  if [[ -z "$label" ]]; then
-    if [[ "$muted" == "true" ]]; then
+  if [[ -z $label ]]; then
+    if [[ $muted == "true" ]]; then
       label="Mute"
     else
       label="${value}%"
@@ -357,26 +357,26 @@ handle_osd() {
   fi
 
   case "$sub" in
-    volume|vol)
-      handle_osd_volume "$@"
-      ;;
-    brightness|bright)
-      handle_osd_brightness "$@"
-      ;;
-    show)
-      handle_osd_show "$@"
-      ;;
-    hide)
-      ipc_call osd hide
-      ;;
-    help|-h|--help)
-      usage
-      ;;
-    *)
-      echo "Unknown osd subcommand: $sub" >&2
-      usage
-      exit 1
-      ;;
+  volume | vol)
+    handle_osd_volume "$@"
+    ;;
+  brightness | bright)
+    handle_osd_brightness "$@"
+    ;;
+  show)
+    handle_osd_show "$@"
+    ;;
+  hide)
+    ipc_call osd hide
+    ;;
+  help | -h | --help)
+    usage
+    ;;
+  *)
+    echo "Unknown osd subcommand: $sub" >&2
+    usage
+    exit 1
+    ;;
   esac
 }
 
@@ -386,83 +386,89 @@ if [[ $# -gt 0 ]]; then
 fi
 
 case "$cmd" in
-  start)
-    exec "$QUICKSHELL" -p "$SHARE_DIR" "$@"
-    ;;
-  stop)
-    if command -v systemctl >/dev/null 2>&1 && systemctl --user cat mactoshell.service >/dev/null 2>&1; then
-      exec systemctl --user stop mactoshell.service
-    elif pgrep -f "$PROC_PATTERN" >/dev/null 2>&1; then
-      pkill -f "$PROC_PATTERN"
-    else
-      echo "mactoshell is not running" >&2
-      exit 1
-    fi
-    ;;
-  restart)
-    if command -v systemctl >/dev/null 2>&1 && systemctl --user cat mactoshell.service >/dev/null 2>&1; then
-      exec systemctl --user restart mactoshell.service
-    fi
-    pkill -f "$PROC_PATTERN" >/dev/null 2>&1 || true
-    sleep 0.2
-    nohup "$QUICKSHELL" -p "$SHARE_DIR" "$@" >/dev/null 2>&1 &
-    disown
-    ;;
-  status)
-    if command -v systemctl >/dev/null 2>&1 && systemctl --user cat mactoshell.service >/dev/null 2>&1; then
-      exec systemctl --user status mactoshell.service --no-pager
-    elif pgrep -f "$PROC_PATTERN" >/dev/null 2>&1; then
-      echo "mactoshell is running"
-    else
-      echo "mactoshell is not running" >&2
-      exit 1
-    fi
-    ;;
-  logs)
-    if command -v journalctl >/dev/null 2>&1; then
-      exec journalctl --user -u mactoshell.service -f "$@"
-    else
-      echo "mactoshell: 'journalctl' not found" >&2
-      exit 1
-    fi
-    ;;
-  ipc)
-    exec "$QUICKSHELL" -p "$SHARE_DIR" ipc "$@"
-    ;;
-  theme)
-    sub="${1:-reload}"
-    case "$sub" in
-      reload) exec "$QUICKSHELL" -p "$SHARE_DIR" ipc call theme reload ;;
-      *) echo "Unknown theme subcommand: $sub" >&2; usage; exit 1 ;;
-    esac
-    ;;
-  notifications|notif)
-    sub="${1:-smart}"
-    case "$sub" in
-      smart|smartAction) exec "$QUICKSHELL" -p "$SHARE_DIR" ipc call notifications smartAction ;;
-      toggle|togglePanel) exec "$QUICKSHELL" -p "$SHARE_DIR" ipc call notifications togglePanel ;;
-      dnd|toggleDnd) exec "$QUICKSHELL" -p "$SHARE_DIR" ipc call notifications toggleDnd ;;
-      clear|clearAll) exec "$QUICKSHELL" -p "$SHARE_DIR" ipc call notifications clearAll ;;
-      *) echo "Unknown notifications subcommand: $sub" >&2; usage; exit 1 ;;
-    esac
-    ;;
-  osd)
-    handle_osd "$@"
-    ;;
-  path)
-    echo "shell:    $SHARE_DIR"
-    echo "matugen:  $(dirname "$SHARE_DIR")/matugen/colors-quickshell.json"
-    ;;
-  version|-v|--version)
-    echo "mactoshell ${VERSION}"
-    "$QUICKSHELL" --version
-    ;;
-  help|-h|--help)
-    usage
-    ;;
-  *)
-    echo "Unknown command: $cmd" >&2
-    usage
+start)
+  exec "$QUICKSHELL" -p "$SHARE_DIR" "$@"
+  ;;
+stop)
+  if command -v systemctl >/dev/null 2>&1 && systemctl --user cat mactoshell.service >/dev/null 2>&1; then
+    exec systemctl --user stop mactoshell.service
+  elif pgrep -f "$PROC_PATTERN" >/dev/null 2>&1; then
+    pkill -f "$PROC_PATTERN"
+  else
+    echo "mactoshell is not running" >&2
     exit 1
+  fi
+  ;;
+restart)
+  if command -v systemctl >/dev/null 2>&1 && systemctl --user cat mactoshell.service >/dev/null 2>&1; then
+    exec systemctl --user restart mactoshell.service
+  fi
+  pkill -f "$PROC_PATTERN" >/dev/null 2>&1 || true
+  sleep 0.2
+  nohup "$QUICKSHELL" -p "$SHARE_DIR" "$@" >/dev/null 2>&1 &
+  disown
+  ;;
+status)
+  if command -v systemctl >/dev/null 2>&1 && systemctl --user cat mactoshell.service >/dev/null 2>&1; then
+    exec systemctl --user status mactoshell.service --no-pager
+  elif pgrep -f "$PROC_PATTERN" >/dev/null 2>&1; then
+    echo "mactoshell is running"
+  else
+    echo "mactoshell is not running" >&2
+    exit 1
+  fi
+  ;;
+logs)
+  if command -v journalctl >/dev/null 2>&1; then
+    exec journalctl --user -u mactoshell.service -f "$@"
+  else
+    echo "mactoshell: 'journalctl' not found" >&2
+    exit 1
+  fi
+  ;;
+ipc)
+  exec "$QUICKSHELL" -p "$SHARE_DIR" ipc "$@"
+  ;;
+theme)
+  sub="${1:-reload}"
+  case "$sub" in
+  reload) exec "$QUICKSHELL" -p "$SHARE_DIR" ipc call theme reload ;;
+  *)
+    echo "Unknown theme subcommand: $sub" >&2
+    usage; exit 1
     ;;
+  esac
+  ;;
+notifications | notif)
+  sub="${1:-smart}"
+  case "$sub" in
+  smart | smartAction) exec "$QUICKSHELL" -p "$SHARE_DIR" ipc call notifications smartAction ;;
+  toggle | togglePanel) exec "$QUICKSHELL" -p "$SHARE_DIR" ipc call notifications togglePanel ;;
+  dnd | toggleDnd) exec "$QUICKSHELL" -p "$SHARE_DIR" ipc call notifications toggleDnd ;;
+  clear | clearAll) exec "$QUICKSHELL" -p "$SHARE_DIR" ipc call notifications clearAll ;;
+  *)
+    echo "Unknown notifications subcommand: $sub" >&2
+    usage; exit 1
+    ;;
+  esac
+  ;;
+osd)
+  handle_osd "$@"
+  ;;
+path)
+  echo "shell:    $SHARE_DIR"
+  echo "matugen:  $(dirname "$SHARE_DIR")/matugen/colors-quickshell.json"
+  ;;
+version | -v | --version)
+  echo "mactoshell ${VERSION}"
+  "$QUICKSHELL" --version
+  ;;
+help | -h | --help)
+  usage
+  ;;
+*)
+  echo "Unknown command: $cmd" >&2
+  usage
+  exit 1
+  ;;
 esac

@@ -24,9 +24,9 @@ let
 
   runtimeDeps = [
     networkmanager # nmcli for Network.qml
-    procps         # pgrep / pkill for CLI stop/restart/status
-    coreutils      # sleep / dirname / nohup
-    gawk           # awk for parsing OSD command output
+    procps # pgrep / pkill for CLI stop/restart/status
+    coreutils # sleep / dirname / nohup
+    gawk # awk for parsing OSD command output
   ];
 in
 stdenvNoCC.mkDerivation {

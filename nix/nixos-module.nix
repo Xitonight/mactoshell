@@ -17,9 +17,11 @@ let
     MACTOSHELL_BRIGHTNESS_DOWN = cfg.osd.brightnessDown;
     MACTOSHELL_BRIGHTNESS_GET = cfg.osd.brightnessGet;
   };
-  osdEnvText = lib.concatStringsSep "\n" (
-    lib.mapAttrsToList (k: v: ''${k}="''${${k}:-${lib.escape [ "\\" "\"" "$" "`" ] v}}"'') osdVars
-  ) + "\n";
+  osdEnvText =
+    lib.concatStringsSep "\n" (
+      lib.mapAttrsToList (k: v: ''${k}="''${${k}:-${lib.escape [ "\\" "\"" "$" "`" ] v}}"'') osdVars
+    )
+    + "\n";
 in
 {
   options.programs.mactoshell = {
