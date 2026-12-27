@@ -47,11 +47,12 @@ Singleton {
         onTriggered: root.shown = false
     }
 
-    // IPC interface: `mactoshell osd ...` / `qs -p src ipc call osd show ...`
+    // IPC interface: `mactoshell osd ...` / `qs -p src ipc call osd display ...`
+    // Note: named `display` (not `show`) so Quickshell's CLI11 parser never confuses it with `ipc show`.
     IpcHandler {
         target: "osd"
 
-        function show(icon: string, value: real, maxValue: real, label: string, muted: bool): void {
+        function display(icon: string, value: real, maxValue: real, label: string, muted: bool): void {
             root.show(icon, value, maxValue, label, muted);
         }
 

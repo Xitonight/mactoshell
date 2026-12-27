@@ -226,7 +226,7 @@ qs -p src ipc show
 qs -p src ipc call theme reload
 
 # OSD
-qs -p src ipc call osd show volume_up 65 100 "65%" false
+qs -p src ipc call osd display volume_up 65 100 "65%" false
 qs -p src ipc call osd hide
 
 # Notifications

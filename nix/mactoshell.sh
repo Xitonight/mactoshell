@@ -49,7 +49,7 @@ EOF
 }
 
 ipc_call() {
-  "$QUICKSHELL" -p "$SHARE_DIR" ipc call "$@"
+  "$QUICKSHELL" -p "$SHARE_DIR" ipc call -- "$@"
 }
 
 read_volume() {
@@ -174,7 +174,7 @@ handle_osd_volume() {
     fi
   fi
 
-  ipc_call osd show "$icon" "$pct" "100" "$label" "$muted_bool"
+  ipc_call osd display "$icon" "$pct" "100" "$label" "$muted_bool"
 }
 
 handle_osd_brightness() {
@@ -234,7 +234,7 @@ handle_osd_brightness() {
     icon="brightness_high"
   fi
 
-  ipc_call osd show "$icon" "$pct" "100" "${pct}%" "false"
+  ipc_call osd display "$icon" "$pct" "100" "${pct}%" "false"
 }
 
 handle_osd_show() {
@@ -282,7 +282,7 @@ handle_osd_show() {
     fi
   fi
 
-  ipc_call osd show "$icon" "$value" "$max" "$label" "$muted"
+  ipc_call osd display "$icon" "$value" "$max" "$label" "$muted"
 }
 
 handle_osd() {
