@@ -27,10 +27,59 @@ Singleton {
     Component {
         id: popupSlotComponent
         QtObject {
+            id: slotObj
             property string slotKey: ""
             property var notification: null
             property double updatedAt: 0
+            property bool dismissing: false
+            property bool dismissHard: false
+            property int hoverCount: 0
+
+            readonly property bool isCritical: notification !== null && notification.urgency === NotificationUrgency.Critical
+            readonly property bool isReplying: notification !== null && root.replyFocusedId === notification.id
+            readonly property int timeoutMs: {
+                if (!notification || isCritical)
+                    return 0
+                if (notification.expireTimeout > 0) {
+                    // Handle both milliseconds (freedesktop spec) and seconds
+                    const ms = notification.expireTimeout < 100 ? notification.expireTimeout * 1000 : notification.expireTimeout
+                    return Math.min(Math.round(ms), 30000)
+                }
+                if (notification.urgency === NotificationUrgency.Low)
+                    return Theme.notifLowTimeout
+                return Theme.notifDefaultTimeout
+            }
+
+            function restartTimer() {
+                if (!slotObj.dismissing && slotObj.timeoutMs > 0 && slotObj.hoverCount === 0 && !slotObj.isReplying)
+                    expireTimer.restart()
+            }
+
+            // Single shared expiry timer per popup slot (avoids duplicate timers across monitors)
+            property Timer expireTimer: Timer {
+                id: expireTimer
+                interval: Math.max(100, slotObj.timeoutMs)
+                repeat: false
+                running: slotObj.timeoutMs > 0 && !slotObj.dismissing && slotObj.hoverCount === 0 && !slotObj.isReplying
+                onTriggered: root.beginDismissSlot(slotObj, false)
+            }
         }
+    }
+
+    function setSlotHovered(slot, hovered) {
+        if (!slot)
+            return
+        if (hovered)
+            slot.hoverCount += 1
+        else
+            slot.hoverCount = Math.max(0, slot.hoverCount - 1)
+    }
+
+    function beginDismissSlot(slot, hard) {
+        if (!slot || slot.dismissing)
+            return
+        slot.dismissHard = Boolean(hard)
+        slot.dismissing = true
     }
 
     NotificationServer {
@@ -151,6 +200,9 @@ Singleton {
                 // Update persistent slot in place -> zero flicker, timer restarts
                 existingSlot.notification = notification
                 existingSlot.updatedAt = now
+                existingSlot.dismissing = false
+                existingSlot.dismissHard = false
+                existingSlot.restartTimer()
 
                 const nextPopups = root.popups.slice()
                 const oldPopupIdx = nextPopups.findIndex(n => n.id === oldNotif.id)

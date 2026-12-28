@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Services.Notifications
 import Quickshell.Wayland
 import ".."
 
@@ -58,25 +57,10 @@ Scope {
                         id: toastSlot
                         required property var modelData
 
+                        readonly property var slot: modelData
                         readonly property var notif: modelData ? modelData.notification : null
-                        readonly property double slotUpdatedAt: modelData ? modelData.updatedAt : 0
-
-                        property bool dismissing: false
-                        property bool dismissHard: false
-
-                        readonly property bool isCritical: notif !== null && notif.urgency === NotificationUrgency.Critical
-                        readonly property int timeoutMs: {
-                            if (!notif || isCritical)
-                                return 0
-                            if (notif.expireTimeout > 0) {
-                                // Handle both milliseconds (freedesktop spec) and seconds
-                                const ms = notif.expireTimeout < 100 ? notif.expireTimeout * 1000 : notif.expireTimeout
-                                return Math.min(Math.round(ms), 30000)
-                            }
-                            if (notif.urgency === NotificationUrgency.Low)
-                                return Theme.notifLowTimeout
-                            return Theme.notifDefaultTimeout
-                        }
+                        readonly property bool dismissing: modelData ? modelData.dismissing : false
+                        readonly property bool dismissHard: modelData ? modelData.dismissHard : false
 
                         Layout.fillWidth: true
                         implicitHeight: card.implicitHeight
@@ -87,22 +71,17 @@ Scope {
                         layer.enabled: enterAnim.running || exitAnim.running
                         layer.smooth: true
 
-                        // Reset expiry timer smoothly when a coalesced notification updates in place
-                        onSlotUpdatedAtChanged: {
-                            if (!toastSlot.dismissing && toastSlot.timeoutMs > 0 && !card.isHovered && !card.isReplying) {
-                                expireTimer.restart()
-                            }
+                        onDismissingChanged: {
+                            if (dismissing)
+                                exitAnim.start()
                         }
 
-                        function startDismiss(hard) {
+                        Component.onCompleted: {
                             if (toastSlot.dismissing)
-                                return
-                            toastSlot.dismissHard = hard
-                            toastSlot.dismissing = true
-                            exitAnim.start()
+                                exitAnim.start()
+                            else
+                                enterAnim.start()
                         }
-
-                        Component.onCompleted: enterAnim.start()
 
                         ParallelAnimation {
                             id: enterAnim
@@ -158,24 +137,30 @@ Scope {
                             }
                         }
 
-                        Timer {
-                            id: expireTimer
-                            interval: Math.max(100, toastSlot.timeoutMs)
-                            repeat: false
-                            running: toastSlot.timeoutMs > 0 && !toastSlot.dismissing && !card.isHovered && !card.isReplying
-                            onTriggered: toastSlot.startDismiss(false)
-                        }
-
                         NotificationCard {
                             id: card
                             anchors.left: parent.left
                             anchors.right: parent.right
                             notification: toastSlot.notif
                             isPopup: true
+                            property bool _countedHover: false
+
+                            onIsHoveredChanged: {
+                                if (toastSlot.slot && isHovered !== _countedHover) {
+                                    _countedHover = isHovered
+                                    Notifications.setSlotHovered(toastSlot.slot, isHovered)
+                                }
+                            }
+
+                            Component.onDestruction: {
+                                if (_countedHover && toastSlot.slot)
+                                    Notifications.setSlotHovered(toastSlot.slot, false)
+                            }
+
                             transform: Translate {
                                 id: slideTransform
                             }
-                            onRequestDismiss: toastSlot.startDismiss(true)
+                            onRequestDismiss: Notifications.beginDismissSlot(toastSlot.slot, true)
                         }
                     }
                 }
