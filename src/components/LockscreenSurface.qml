@@ -34,7 +34,10 @@ Item {
     // Track focus properly when switching between Stage 1 and Stage 2
     onIsInputStageChanged: {
         if (isInputStage) {
-            focusTimer.restart()
+            if (root.showInputPill) {
+                passwordInput.forceActiveFocus()
+                passwordInput.cursorPosition = passwordInput.text.length
+            }
         } else {
             passwordInput.text = ""
             keyCatcher.forceActiveFocus()
@@ -52,18 +55,18 @@ Item {
         }
     }
 
-    Timer {
-        id: focusTimer
-        interval: 30
-        repeat: false
-        onTriggered: {
-            if (root.showInputPill)
-                passwordInput.forceActiveFocus()
-        }
-    }
-
     function isModifierKey(key) {
         return key === Qt.Key_Shift || key === Qt.Key_Control || key === Qt.Key_Alt || key === Qt.Key_AltGr || key === Qt.Key_Meta || key === Qt.Key_Super_L || key === Qt.Key_Super_R || key === Qt.Key_CapsLock || key === Qt.Key_NumLock || key === Qt.Key_ScrollLock
+    }
+
+    function isPrintableKey(event) {
+        if (!event.text || event.text.length === 0)
+            return false
+        if (event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))
+            return false
+        if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Escape || event.key === Qt.Key_Backspace || event.key === Qt.Key_Delete || event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab)
+            return false
+        return true
     }
 
     function submitCurrentPassword() {
@@ -72,7 +75,7 @@ Item {
         Lockscreen.submit(passwordInput.text)
     }
 
-    // --- Keyboard Capture (Stage 1: wake without buffering first key) ---
+    // --- Keyboard Capture (Stage 1: wake and immediately buffer printable first key) ---
     Item {
         id: keyCatcher
         anchors.fill: parent
@@ -88,8 +91,31 @@ Item {
                 return
             }
             if (!root.isInputStage) {
-                // First keypress transitions to Stage 2 WITHOUT buffering the character
                 Lockscreen.enterInputStage()
+                if (root.isPrintableKey(event)) {
+                    passwordInput.text += event.text
+                }
+                if (root.showInputPill) {
+                    passwordInput.forceActiveFocus()
+                    passwordInput.cursorPosition = passwordInput.text.length
+                }
+                event.accepted = true
+                return
+            }
+            // Safety net: if a key arrives before passwordInput gains focus, forward it directly
+            if (root.showInputPill && !root.isVerifying) {
+                if (event.key === Qt.Key_Escape) {
+                    Lockscreen.returnToIdleStage()
+                } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                    root.submitCurrentPassword()
+                } else if (event.key === Qt.Key_Backspace) {
+                    if (passwordInput.text.length > 0)
+                        passwordInput.text = passwordInput.text.slice(0, -1)
+                } else if (root.isPrintableKey(event)) {
+                    passwordInput.text += event.text
+                }
+                passwordInput.forceActiveFocus()
+                passwordInput.cursorPosition = passwordInput.text.length
                 event.accepted = true
             }
         }
