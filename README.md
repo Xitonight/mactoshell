@@ -61,6 +61,7 @@ A lightweight, Material Design 3 (M3) desktop shell built with [Quickshell](http
     ├── Bar.qml                              # Full-width solid M3 top bar (left/center/right layout)
     ├── Theme.qml                            # Singleton: M3 color tokens, typography, motion specs, live matugen FileView
     ├── Time.qml                             # Singleton: SystemClock formatting (HH:mm, HH:mm:ss, ddd, d MMM, ddd, MMM d)
+    ├── Network.qml                          # Singleton: Event-driven nmcli monitor & shared connection state
     ├── Wallpaper.qml                        # Singleton: Persisted wallpaper state, FileView watcher, IPC
     ├── Lockscreen.qml                       # Singleton: Two-stage lock state, PamContext, UPower battery, IPC
     ├── Notifications.qml                    # Singleton: NotificationServer, history, popups, coalescing, DND, IPC
@@ -75,7 +76,7 @@ A lightweight, Material Design 3 (M3) desktop shell built with [Quickshell](http
         ├── M3LoadingIndicator.qml           # M3 Expressive 7-shape morphing loading indicator
         ├── M3Pill.qml                       # Reusable M3 tonal pill container with state layer
         ├── Media.qml                        # Auto-hiding MPRIS now-playing chip
-        ├── Network.qml                      # nmcli network status icon chip (hover expands label)
+        ├── Network.qml                      # Event-driven network status icon chip (hover expands label)
         ├── NotificationButton.qml           # Bar bell chip (LMB: panel, RMB: DND)
         ├── NotificationCard.qml             # Shared M3 card (actions, image, critical style, inline reply)
         ├── NotificationCenter.qml           # Top-center Notification Center drawer
@@ -212,7 +213,7 @@ The top bar is organized into three zones:
 | **Right** | `Media` | Auto-hiding MPRIS chip with progress sweep and 3-bar pulse while playing. **LMB:** play/pause, **RMB:** next track. |
 | **Right** | `Tray` | Auto-hiding StatusNotifier tray. **LMB:** activate item, **RMB:** open context menu (when available). |
 | **Right** | `Volume` | PipeWire default sink volume with subtle progress fill. **LMB:** toggle mute, **scroll:** ±5% (clamped 0–150%). |
-| **Right** | `Network` | Polls `nmcli` every 5s. Compact icon pill that expands to show connection name on hover. Click to refresh immediately. |
+| **Right** | `Network` | Event-driven via `nmcli monitor` (shared singleton, zero polling). Compact icon pill that expands to show connection name on hover. Click to refresh manually. |
 | **Right** | `NotificationButton` | Shows bell icon (or `notifications_off` in DND) and unread count badge. **LMB:** toggle Notification Center, **RMB:** toggle DND. |
 
 ## Notifications
