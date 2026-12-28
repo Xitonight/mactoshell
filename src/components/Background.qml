@@ -84,6 +84,12 @@ Scope {
                         bgWindow.showingA = true
                 }
 
+                // Release decoded texture once faded out so only one wallpaper stays resident per screen
+                onOpacityChanged: {
+                    if (opacity === 0 && !bgWindow.showingA && source.toString() !== Wallpaper.imageUrl)
+                        source = ""
+                }
+
                 Behavior on opacity {
                     NumberAnimation {
                         duration: Theme.wallpaperFadeDuration
@@ -104,6 +110,12 @@ Scope {
                 onStatusChanged: {
                     if (status === Image.Ready && source.toString() === Wallpaper.imageUrl)
                         bgWindow.showingA = false
+                }
+
+                // Release decoded texture once faded out so only one wallpaper stays resident per screen
+                onOpacityChanged: {
+                    if (opacity === 0 && bgWindow.showingA && source.toString() !== Wallpaper.imageUrl)
+                        source = ""
                 }
 
                 Behavior on opacity {
