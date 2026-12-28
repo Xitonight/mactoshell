@@ -6,6 +6,16 @@ import Quickshell
 Singleton {
     id: root
 
+    property int secondsWatchers: 0
+
+    function watchSeconds() {
+        root.secondsWatchers += 1
+    }
+
+    function unwatchSeconds() {
+        root.secondsWatchers = Math.max(0, root.secondsWatchers - 1)
+    }
+
     readonly property string hours: Qt.formatDateTime(clock.date, "HH")
     readonly property string minutes: Qt.formatDateTime(clock.date, "mm")
     readonly property string seconds: Qt.formatDateTime(clock.date, "ss")
@@ -19,6 +29,6 @@ Singleton {
 
     SystemClock {
         id: clock
-        precision: SystemClock.Seconds
+        precision: root.secondsWatchers > 0 ? SystemClock.Seconds : SystemClock.Minutes
     }
 }

@@ -8,6 +8,18 @@ Rectangle {
 
     property bool showSeconds: false
 
+    onShowSecondsChanged: {
+        if (showSeconds)
+            Time.watchSeconds()
+        else
+            Time.unwatchSeconds()
+    }
+
+    Component.onDestruction: {
+        if (showSeconds)
+            Time.unwatchSeconds()
+    }
+
     implicitHeight: Theme.chipHeight
     implicitWidth: row.implicitWidth + 28
     radius: Theme.cornerFull
