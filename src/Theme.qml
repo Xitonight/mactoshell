@@ -54,6 +54,7 @@ Singleton {
 
     // --- Material Design 3 Typography ---
     readonly property string fontFamily: "Roboto"
+    readonly property string displayFontFamily: "Google Sans Flex"
     readonly property string iconFontFamily: "Material Symbols Rounded"
 
     readonly property int fontSizeTitleSmall: 17
@@ -74,6 +75,28 @@ Singleton {
     readonly property int animFast: 150
     readonly property int animNormal: 260
     readonly property int animColor: 320
+
+    // M3 Expressive Motion Physics Specs (https://m3.material.io/styles/motion/overview/specs)
+    // Spatial springs (underdamped: subtle overshoot for position, scale, size, rotation)
+    readonly property real springFastSpatialDamping: 0.6
+    readonly property real springFastSpatialStiffness: 800
+    readonly property real springDefaultSpatialDamping: 0.8
+    readonly property real springDefaultSpatialStiffness: 380
+    readonly property real springSlowSpatialDamping: 0.8
+    readonly property real springSlowSpatialStiffness: 200
+
+    // Effects specs (critically damped: zero overshoot for opacity and color)
+    readonly property real springFastEffectsDamping: 1.0
+    readonly property real springFastEffectsStiffness: 3800
+    readonly property real springDefaultEffectsDamping: 1.0
+    readonly property real springDefaultEffectsStiffness: 1600
+    readonly property real springSlowEffectsDamping: 1.0
+    readonly property real springSlowEffectsStiffness: 800
+
+    // Equivalent durations (ms) for QML NumberAnimation/ColorAnimation effects
+    readonly property int effectsFastDuration: 150
+    readonly property int effectsDefaultDuration: 220
+    readonly property int effectsSlowDuration: 380
     readonly property int wallpaperFadeDuration: 520
 
     readonly property real stateHover: 0.08
@@ -129,6 +152,25 @@ Singleton {
     readonly property int osdIconSize: 26
     readonly property int osdIndicatorHeight: 36
     readonly property int osdIndicatorGap: 10
+
+    // --- Lockscreen Layout Metrics ---
+    readonly property int lockClockSize: 192
+    readonly property real lockClockLetterSpacing: -4
+    readonly property int lockClockRowGap: 12
+    readonly property int lockClockShiftY: -80
+    readonly property real lockClockActiveScale: 0.78
+    readonly property int lockDateSize: 26
+    readonly property int lockIconSize: 36
+    readonly property int lockIconContainerSize: 64
+    readonly property int lockInputWidth: 364
+    readonly property int lockInputHeight: 64
+    readonly property int lockLoadingSize: 56
+    readonly property int lockDotSize: 13
+    readonly property int lockDotGap: 8
+    readonly property real lockBackdropDim: 0.60
+    readonly property int lockInactivityTimeout: 12000
+    readonly property int lockBatterySize: 14
+    readonly property int lockBatteryIconSize: 18
 
     function applyPalette(jsonText) {
         if (!jsonText || jsonText.trim().length === 0)
