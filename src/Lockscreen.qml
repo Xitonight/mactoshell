@@ -250,7 +250,7 @@ Singleton {
 
     Timer {
         id: unlockFinishTimer
-        interval: 460
+        interval: 650
         repeat: false
         onTriggered: root.unlock()
     }

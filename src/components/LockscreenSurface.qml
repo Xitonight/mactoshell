@@ -25,9 +25,21 @@ Item {
     onIsUnlockedChanged: {
         if (isUnlocked) {
             unlockBounce.restart()
-            contentOpacity = 0
+            unlockFadeDelayTimer.restart()
         } else {
+            unlockFadeDelayTimer.stop()
             contentOpacity = 1
+        }
+    }
+
+    // Hold hero visible briefly so the lock -> lock_open transition reads clearly before fading out
+    Timer {
+        id: unlockFadeDelayTimer
+        interval: 280
+        repeat: false
+        onTriggered: {
+            if (root.isUnlocked)
+                root.contentOpacity = 0
         }
     }
 
@@ -351,18 +363,81 @@ Item {
                     }
                 }
 
+                // Closed lock icon (rotates & shrinks out on unlock)
                 Text {
                     anchors.centerIn: parent
-                    text: root.isUnlocked ? "lock_open" : "lock"
+                    text: "lock"
                     font.family: Theme.iconFontFamily
                     font.pixelSize: Theme.lockIconSize
                     font.weight: Font.Medium
-                    color: root.isUnlocked ? (Lockscreen.lockIconContained ? Theme.on_primary_container : Theme.primary) : (Lockscreen.accentClock ? Theme.primary : Theme.on_surface)
+                    color: Lockscreen.accentClock ? Theme.primary : Theme.on_surface
+                    opacity: root.isUnlocked ? 0 : 1
+                    scale: root.isUnlocked ? 0.55 : 1.0
+                    rotation: root.isUnlocked ? -14 : 0
+
+                    Behavior on opacity {
+                        NumberAnimation {
+                            duration: Theme.effectsFastDuration
+                            easing.type: Easing.OutCubic
+                        }
+                    }
+
+                    Behavior on scale {
+                        SpringAnimation {
+                            spring: 5.5
+                            damping: 0.34
+                            epsilon: 0.002
+                        }
+                    }
+
+                    Behavior on rotation {
+                        SpringAnimation {
+                            spring: 5.5
+                            damping: 0.34
+                            epsilon: 0.1
+                        }
+                    }
 
                     Behavior on color {
                         ColorAnimation {
                             duration: Theme.effectsFastDuration
                             easing.type: Easing.OutCubic
+                        }
+                    }
+                }
+
+                // Open lock icon (pops, un-tilts, and springs in on unlock)
+                Text {
+                    anchors.centerIn: parent
+                    text: "lock_open"
+                    font.family: Theme.iconFontFamily
+                    font.pixelSize: Theme.lockIconSize
+                    font.weight: Font.Medium
+                    color: Lockscreen.lockIconContained ? Theme.on_primary_container : Theme.primary
+                    opacity: root.isUnlocked ? 1 : 0
+                    scale: root.isUnlocked ? 1.0 : 0.55
+                    rotation: root.isUnlocked ? 0 : 14
+
+                    Behavior on opacity {
+                        NumberAnimation {
+                            duration: Theme.effectsFastDuration
+                            easing.type: Easing.OutCubic
+                        }
+                    }
+
+                    Behavior on scale {
+                        SpringAnimation {
+                            spring: 5.5
+                            damping: 0.30
+                            epsilon: 0.002
+                        }
+                    }
+
+                    Behavior on rotation {
+                        SpringAnimation {
+                            spring: 5.5
+                            damping: 0.30
+                            epsilon: 0.1
                         }
                     }
                 }
