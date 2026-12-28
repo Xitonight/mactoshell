@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.4.1](https://github.com/Xitonight/mactoshell/compare/v0.4.0...v0.4.1) (2026-12-28)
+
+
+### Performance Improvements
+
+* **media:** use static state badge and 4s progress timer ([16e8541](https://github.com/Xitonight/mactoshell/commit/16e8541d32d4028b0c3c6dcd8db3983c4cc846bd))
+* **network:** check for network status with nmcli monitor instead of polling ([73dd0f1](https://github.com/Xitonight/mactoshell/commit/73dd0f16bfb629e041ce217a7f22642a2d93adbf))
+* **notifications:** centralize popup expiry timer in singleton ([9989286](https://github.com/Xitonight/mactoshell/commit/9989286b3d539d999a0f72f1c613c09f117528db))
+* **time:** use seconds polling only when actually showing seconds ([0778dd7](https://github.com/Xitonight/mactoshell/commit/0778dd7c87e8125126ba156bd9b4f1dbd6a93b3e))
+* **wallpaper:** release hidden wallpaper texture after fade-out ([8b9f4d2](https://github.com/Xitonight/mactoshell/commit/8b9f4d2efe3595f631de7a45a7c35c133f0a9453))
+
 ## [0.4.0](https://github.com/Xitonight/mactoshell/compare/v0.3.0...v0.4.0) (2026-12-28)
 
 
