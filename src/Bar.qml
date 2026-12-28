@@ -113,7 +113,6 @@ Scope {
                 anchors.left: barSurface.left
                 radius: Theme.barCornerRadius
                 fillColor: barSurface.color
-                borderColor: Qt.rgba(Theme.outlineVariant.r, Theme.outlineVariant.g, Theme.outlineVariant.b, Theme.borderAlpha)
             }
 
             Components.BarCorner {
@@ -123,7 +122,6 @@ Scope {
                 radius: Theme.barCornerRadius
                 mirrorX: true
                 fillColor: barSurface.color
-                borderColor: Qt.rgba(Theme.outlineVariant.r, Theme.outlineVariant.g, Theme.outlineVariant.b, Theme.borderAlpha)
             }
         }
     }
