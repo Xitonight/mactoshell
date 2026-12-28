@@ -15,6 +15,8 @@ A lightweight, Material Design 3 (M3) desktop shell built with [Quickshell](http
   - Do Not Disturb (DND) mode that suppresses popups while still recording history.
   - Smart `Super + N` IPC action (`smartAction`): focus inline reply → dismiss → toggle Notification Center.
 - **On-Screen Display (`Osd.qml`):** Click-through lower-center Material Design 3 Expressive Large slider with a split rounded track, vertical pill handle, inset icon, trailing stop indicator dot, outer drop shadow, and floating value indicator bubble for volume, brightness, or custom values—triggered via `mactoshell osd` with configurable backend commands.
+- **Native Wallpaper (`Wallpaper.qml`, `Background.qml`):** Built-in desktop background rendered on `WlrLayer.Background` with smooth two-buffer crossfades (replacing `awww`/`swww`/`hyprpaper`). Persists the current path to `~/.cache/quickshell/wallpaper` and shares the cached image directly with the lockscreen.
+- **Two-Stage Lockscreen (`Lockscreen.qml`, `LockscreenView.qml`, `LockscreenSurface.qml`):** Minimalist Wayland `WlSessionLock` lockscreen featuring `Google Sans Flex` stacked vertical 24h clock (no seconds, zero idle animations), `ddd, MMM d` date, `Material Symbols` lock icon animating to `lock_open`, dimmed wallpaper backdrop, subtle auto-hiding `UPower` battery readout, borderless M3 Expressive rounded password pill with animated dots (pop-in on type, shrink-out on delete) and 7-shape morphing `M3LoadingIndicator.qml` below the pill during PAM verification, active-monitor-only input pill, and a safe non-locking preview mode with live visual variant toggles.
 - **Nix Packaging & `mactoshell` CLI (`flake.nix`, `nix/`):** Reproducible `x86_64-linux` Nix flake exporting the `mactoshell` package/CLI, NixOS module, and Home Manager module.
 - **Live Dynamic Theming (`Theme.qml`):** Watches `~/.cache/matugen/quickshell-colors.json` and smoothly animates M3 color tokens whenever your wallpaper palette updates—with a built-in M3 dark fallback palette if the file is absent.
 
@@ -25,6 +27,7 @@ A lightweight, Material Design 3 (M3) desktop shell built with [Quickshell](http
 - **Audio & Networking:** PipeWire (via `Quickshell.Services.Pipewire`), NetworkManager (`nmcli`)
 - **Fonts:**
   - `Roboto` (UI typography)
+  - `Google Sans Flex` (lockscreen display clock & date)
   - `Material Symbols Rounded` (OpenType ligature icons)
 - **Optional:**
   - [`matugen`](https://github.com/InioX/matugen) for wallpaper-driven M3 palettes
@@ -54,16 +57,22 @@ A lightweight, Material Design 3 (M3) desktop shell built with [Quickshell](http
 ├── matugen/
 │   └── colors-quickshell.json               # Matugen M3 color template (also installed to share/matugen/)
 └── src/
-    ├── shell.qml                            # Entry point: Bar + NotificationPopups + NotificationCenter + Osd
+    ├── shell.qml                            # Entry point: Background + Bar + Notifications + Osd + Lockscreen
     ├── Bar.qml                              # Full-width solid M3 top bar (left/center/right layout)
-    ├── Theme.qml                            # Singleton: M3 color tokens, typography, metrics, live matugen FileView
-    ├── Time.qml                             # Singleton: SystemClock formatting (HH:mm, HH:mm:ss, ddd, d MMM)
+    ├── Theme.qml                            # Singleton: M3 color tokens, typography, motion specs, live matugen FileView
+    ├── Time.qml                             # Singleton: SystemClock formatting (HH:mm, HH:mm:ss, ddd, d MMM, ddd, MMM d)
+    ├── Wallpaper.qml                        # Singleton: Persisted wallpaper state, FileView watcher, IPC
+    ├── Lockscreen.qml                       # Singleton: Two-stage lock state, PamContext, UPower battery, IPC
     ├── Notifications.qml                    # Singleton: NotificationServer, history, popups, coalescing, DND, IPC
     ├── Osd.qml                              # Singleton: OSD state, auto-hide timer, IPC handler
     └── components/
         ├── ActiveWindow.qml                 # Focused Hyprland toplevel title (auto-hides)
+        ├── Background.qml                   # Native WlrLayer.Background wallpaper with crossfade
         ├── BarCorner.qml                    # Concave screen-corner fillet beneath the bar
         ├── Clock.qml                        # Clock & date chip (click toggles seconds)
+        ├── LockscreenSurface.qml            # Shared two-stage M3 Expressive lockscreen UI
+        ├── LockscreenView.qml               # Hosts WlSessionLock and non-locking preview PanelWindow
+        ├── M3LoadingIndicator.qml           # M3 Expressive 7-shape morphing loading indicator
         ├── M3Pill.qml                       # Reusable M3 tonal pill container with state layer
         ├── Media.qml                        # Auto-hiding MPRIS now-playing chip
         ├── Network.qml                      # nmcli network status icon chip (hover expands label)
@@ -236,6 +245,24 @@ qs -p src ipc show
 
 # Reload matugen color palette manually
 qs -p src ipc call theme reload
+
+# Wallpaper (native Background layer)
+qs -p src ipc call wallpaper set /path/to/image.png
+qs -p src ipc call wallpaper get
+qs -p src ipc call wallpaper reload
+qs -p src ipc call wallpaper clear
+
+# Lockscreen
+qs -p src ipc call lockscreen lock
+qs -p src ipc call lockscreen preview              # Safe non-locking preview
+qs -p src ipc call lockscreen hidePreview
+qs -p src ipc call lockscreen setStage input       # "idle" | "input"
+qs -p src ipc call lockscreen toggleLockContainer  # Bare icon vs M3 container
+qs -p src ipc call lockscreen toggleClockShift     # Shift/scale clock on Stage 2
+qs -p src ipc call lockscreen toggleClockAccent    # on_surface vs primary clock
+qs -p src ipc call lockscreen simulateVerify 2000  # Preview loading indicator
+qs -p src ipc call lockscreen simulateError        # Preview shake & error state
+qs -p src ipc call lockscreen simulateUnlock       # Preview lock_open transition
 
 # OSD
 qs -p src ipc call osd display volume_up 65 100 "65%" false
