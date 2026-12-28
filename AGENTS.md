@@ -5,10 +5,14 @@ Repository orientation guide for AI agents working on this Quickshell desktop sh
 ## Overview
 
 - **Stack:** Quickshell `0.3.2`, Qt `6.12` QML, Hyprland, `matugen` dynamic theming, `devenv` (`devenv.nix`).
-- **Design System:** Google Material Design 3 (M3) tonal surfaces, `Roboto` UI typography, `Material Symbols Rounded` ligature icons, full-width solid top bar, top-center notifications.
+- **Design System:** Google Material Design 3 (M3) tonal surfaces, `Roboto` UI typography, `Google Sans Flex` lockscreen display typography, `Material Symbols Rounded` ligature icons, full-width solid top bar, top-center notifications.
 - **External Configs (outside repo):**
   - Matugen templates & config: `~/.mactoflake/modules/desktop/matugen/source/` (symlinked to `~/.config/matugen`).
   - System fonts: `~/.mactoflake/modules/system/fonts.nix`.
+
+## Design Guidelines (Material Design 3)
+
+- **Always consult [`https://m3.material.io`](https://m3.material.io)** when designing anything new or redesigning any part of the shell—specifically check the relevant component anatomy, [motion specs](https://m3.material.io/styles/motion/overview/specs), [typography](https://m3.material.io/styles/typography/overview), color roles, and shape tokens so new UI matches Material 3 Expressive standards accurately.
 
 ## Directory Layout
 
