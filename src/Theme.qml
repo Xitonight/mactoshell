@@ -74,6 +74,7 @@ Singleton {
     readonly property int animFast: 150
     readonly property int animNormal: 260
     readonly property int animColor: 320
+    readonly property int wallpaperFadeDuration: 520
 
     readonly property real stateHover: 0.08
     readonly property real statePressed: 0.12

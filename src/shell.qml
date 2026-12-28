@@ -2,6 +2,7 @@ import Quickshell
 import "./components" as Components
 
 Scope {
+    Components.Background {}
     Bar {}
     Components.NotificationPopups {}
     Components.NotificationCenter {}
