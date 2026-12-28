@@ -210,7 +210,7 @@ The top bar is organized into three zones:
 | **Left** | `Workspaces` | M3 Expressive connected button group for workspaces 1–5 (plus occupied up to 9). Active morphs to a pill with a `check` cue; occupied link with tight inner corners; urgent uses high-contrast `error`; empty dots reveal their number on hover. Click to switch; scroll wheel cycles `e-1` / `e+1`. |
 | **Left** | `ActiveWindow` | Displays the focused Hyprland window title (elided at 320px). Auto-hides when empty. |
 | **Center** | `Clock` | `HH:mm · ddd, d MMM` with accented hour and tabular numerals. Click to toggle seconds (`HH:mm:ss`). |
-| **Right** | `Media` | Auto-hiding MPRIS chip with progress sweep and 3-bar pulse while playing. **LMB:** play/pause, **RMB:** next track. |
+| **Right** | `Media` | Auto-hiding MPRIS chip with progress sweep and one-shot play/pause & track-change pulse. **LMB:** play/pause, **RMB:** next track. |
 | **Right** | `Tray` | Auto-hiding StatusNotifier tray. **LMB:** activate item, **RMB:** open context menu (when available). |
 | **Right** | `Volume` | PipeWire default sink volume with subtle progress fill. **LMB:** toggle mute, **scroll:** ±5% (clamped 0–150%). |
 | **Right** | `Network` | Event-driven via `nmcli monitor` (shared singleton, zero polling). Compact icon pill that expands to show connection name on hover. Click to refresh manually. |

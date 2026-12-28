@@ -28,6 +28,19 @@ Rectangle {
     }
 
     onPlayerChanged: updateProgress()
+    onIsPlayingChanged: {
+        updateProgress()
+        statePulse.restart()
+    }
+    Connections {
+        target: root.player
+        ignoreUnknownSignals: true
+        function onTrackTitleChanged() {
+            root.updateProgress()
+            if (root.hasTrack)
+                statePulse.restart()
+        }
+    }
 
     visible: hasTrack
     implicitHeight: Theme.chipHeight
@@ -48,9 +61,9 @@ Rectangle {
         }
     }
 
-    // Keep track progress smoothly refreshed while playing
+    // Keep track progress refreshed while playing without waking every second
     Timer {
-        interval: 1000
+        interval: 4000
         running: root.isPlaying && root.player !== null && root.player.length > 0
         repeat: true
         triggeredOnStart: true
@@ -77,73 +90,53 @@ Rectangle {
         width: Math.min(implicitWidth, root.width - 20)
         spacing: 8
 
-        // Minimal 3-bar audio pulse when playing
-        Row {
-            id: eq
-            Layout.alignment: Qt.AlignVCenter
-            spacing: 2
-            visible: root.isPlaying
-
-            Repeater {
-                model: [
-                    {
-                        min: 4,
-                        max: 12,
-                        dur: 520
-                    },
-                    {
-                        min: 5,
-                        max: 15,
-                        dur: 410
-                    },
-                    {
-                        min: 3,
-                        max: 10,
-                        dur: 610
-                    }
-                ]
-
-                delegate: Rectangle {
-                    required property var modelData
-                    width: 2.5
-                    height: modelData.min
-                    radius: Theme.cornerFull
-                    color: Theme.primary
-                    anchors.verticalCenter: parent.verticalCenter
-
-                    SequentialAnimation on height {
-                        running: root.isPlaying
-                        loops: Animation.Infinite
-                        NumberAnimation {
-                            to: modelData.max
-                            duration: modelData.dur
-                            easing.type: Easing.InOutSine
-                        }
-                        NumberAnimation {
-                            to: modelData.min
-                            duration: modelData.dur
-                            easing.type: Easing.InOutSine
-                        }
-                    }
-                }
-            }
-        }
-
-        // Subtle filled tonal circle with play icon when paused
+        // Status icon badge with one-shot bounce on play/pause or track change (zero idle animation)
         Rectangle {
-            visible: !root.isPlaying
+            id: stateBadge
             Layout.alignment: Qt.AlignVCenter
             width: 22
             height: 22
             radius: Theme.cornerFull
-            color: Theme.surfaceContainerHighest
+            color: root.isPlaying ? Theme.primary : Theme.surfaceContainerHighest
+
+            Behavior on color {
+                ColorAnimation {
+                    duration: Theme.animFast
+                    easing.type: Easing.OutCubic
+                }
+            }
+
+            SequentialAnimation {
+                id: statePulse
+                NumberAnimation {
+                    target: stateBadge
+                    property: "scale"
+                    to: 1.15
+                    duration: 110
+                    easing.type: Easing.OutCubic
+                }
+                NumberAnimation {
+                    target: stateBadge
+                    property: "scale"
+                    to: 1.0
+                    duration: 190
+                    easing.type: Easing.OutBack
+                }
+            }
 
             Text {
                 anchors.centerIn: parent
-                text: "play_arrow"
-                color: Theme.primary
+                text: root.isPlaying ? "graphic_eq" : "play_arrow"
+                color: root.isPlaying ? Theme.on_primary : Theme.primary
                 font.family: Theme.iconFontFamily
                 font.pixelSize: 16
+
+                Behavior on color {
+                    ColorAnimation {
+                        duration: Theme.animFast
+                        easing.type: Easing.OutCubic
+                    }
+                }
             }
         }
 
