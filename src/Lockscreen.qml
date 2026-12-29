@@ -13,7 +13,9 @@ Singleton {
     // --- Lock & Preview State ---
     property bool locked: false
     property bool previewMode: false
+    property bool preLocking: false
     readonly property bool active: locked || previewMode
+    property int transitionReplaySeq: 0
 
     // "idle" (Stage 1: clock + date) | "input" (Stage 2: password pill revealed)
     property string stage: "idle"
@@ -78,6 +80,29 @@ Singleton {
             root.activeScreenName = ""
     }
 
+    function replayTransition() {
+        if (!root.active)
+            return
+        root.resetTransientState()
+        root.transitionReplaySeq += 1
+    }
+
+    function finishPreLock() {
+        if (!root.preLocking)
+            return
+        preLockFinishTimer.stop()
+        // Keep preLockWindow alive until WlSessionLock.secure confirms the compositor
+        // has displayed the first lockscreen frame (eliminates the 1-frame swap flash).
+        root.locked = true
+        preLockReleaseTimer.restart()
+    }
+
+    function releasePreLock() {
+        preLockReleaseTimer.stop()
+        if (root.preLocking)
+            root.preLocking = false
+    }
+
     function resetTransientState() {
         root.stage = "idle"
         root.authState = "idle"
@@ -92,26 +117,32 @@ Singleton {
     }
 
     function lock() {
-        if (root.locked)
+        if (root.locked || root.preLocking)
             return
         root.previewMode = false
         root.captureActiveScreen()
         root.resetTransientState()
-        root.locked = true
+        root.preLocking = true
+        preLockFinishTimer.interval = Theme.lockPreLockDuration + 120
+        preLockFinishTimer.restart()
     }
 
     function unlock() {
+        preLockFinishTimer.stop()
+        preLockReleaseTimer.stop()
+        root.preLocking = false
         root.locked = false
         root.previewMode = false
         root.resetTransientState()
     }
 
     function preview() {
-        if (root.locked)
+        if (root.locked || root.preLocking)
             return
         root.captureActiveScreen()
         root.resetTransientState()
         root.previewMode = true
+        root.transitionReplaySeq += 1
     }
 
     function hidePreview() {
@@ -256,6 +287,21 @@ Singleton {
     }
 
     Timer {
+        id: preLockFinishTimer
+        interval: Theme.lockPreLockDuration + 120
+        repeat: false
+        onTriggered: root.finishPreLock()
+    }
+
+    // Safety fallback in case a compositor never signals WlSessionLock.secure
+    Timer {
+        id: preLockReleaseTimer
+        interval: 180
+        repeat: false
+        onTriggered: root.releasePreLock()
+    }
+
+    Timer {
         id: simVerifyTimer
         interval: 1500
         repeat: false
@@ -330,6 +376,13 @@ Singleton {
             if (!root.previewMode)
                 root.preview()
             root.triggerUnlockSuccess()
+        }
+
+        function replayTransition(): void {
+            if (!root.previewMode && !root.locked)
+                root.preview()
+            else
+                root.replayTransition()
         }
     }
 }

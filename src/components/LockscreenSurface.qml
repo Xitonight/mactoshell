@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import ".."
 
 // Shared minimalist two-stage M3 Expressive lockscreen UI.
@@ -15,12 +16,10 @@ Item {
     readonly property bool isUnlocked: Lockscreen.authState === "unlocked"
     readonly property bool showInputPill: isInputStage && !isUnlocked
 
-    // Entrance/exit fade for preview & unlock transition
-    property real contentOpacity: 0
-    Component.onCompleted: {
-        contentOpacity = 1
-        keyCatcher.forceActiveFocus()
-    }
+    // Entrance/exit fade for preview & unlock transition (start at 1 so WlSessionLock handoff never drops to 0)
+    property real contentOpacity: 1
+
+    Component.onCompleted: keyCatcher.forceActiveFocus()
 
     onIsUnlockedChanged: {
         if (isUnlocked) {
@@ -144,10 +143,45 @@ Item {
         anchors.fill: parent
         source: Wallpaper.imageUrl
         fillMode: Image.PreserveAspectCrop
-        asynchronous: true
+        // Synchronous load from QML's image cache (already decoded by Background.qml)
+        // prevents a blank/black frame on WlSessionLockSurface creation.
+        asynchronous: false
         cache: true
         smooth: true
         visible: Wallpaper.imageUrl !== ""
+        opacity: root.isUnlocked ? 0.25 : 1
+
+        Behavior on opacity {
+            NumberAnimation {
+                duration: Theme.effectsSlowDuration
+                easing.type: Easing.OutCubic
+            }
+        }
+    }
+
+    // Real full-quality Gaussian blur on the static wallpaper backdrop (MultiEffect, blurMax: 64).
+    // live: false avoids re-rendering the source texture every frame while idle;
+    // hideSource: true keeps the sharp wallpaper hidden so it never peeks through on unlock.
+    ShaderEffectSource {
+        id: backdropShaderSource
+        anchors.fill: parent
+        sourceItem: Wallpaper.imageUrl !== "" ? backdropImage : null
+        live: false
+        hideSource: true
+        visible: false
+        smooth: true
+    }
+
+    MultiEffect {
+        anchors.fill: parent
+        source: Wallpaper.imageUrl !== "" ? backdropShaderSource : null
+        visible: source !== null
+        blurEnabled: visible
+        blur: 1.0
+        blurMax: 64
+        saturation: -0.10
+        autoPaddingEnabled: false
+        scale: 1.03
         opacity: root.isUnlocked ? 0.25 : 1
 
         Behavior on opacity {

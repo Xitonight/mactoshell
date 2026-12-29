@@ -18,7 +18,7 @@ A lightweight, Material Design 3 (M3) desktop shell built with [Quickshell](http
 - **WhichKey Chord Overlay (`WhichKey.qml`):** Native `wlr-which-key` replacement with M3 Expressive modal styling, exclusive keyboard focus on the active monitor, live-reloading JSON config (`~/.config/mactoshell/whichkey.json` with `/etc/mactoshell/whichkey.json` fallback), NixOS/Home Manager options (`programs.mactoshell.whichKey.settings`), auto-flowing multi-column grid, clickable breadcrumb navigation, directional submenu transitions, per-item `Material Symbols` icons, `danger` styling, and `keepOpen: true` support for repeatable actions.
 - **Region Selector (`RegionSelector.qml`):** Native M3 Expressive `slurp` substitute inspired by HyprQuickFrame. Renders live over all monitors with dynamic `matugen` colors, a `16px` rounded-corner cutout, segmented external crosshair/edge guidelines, live `W × H` badge, instant confirm on release/click, and a bottom-center M3 Expressive connected button group (`R` Region, `W` Window, `S` Screen) with spring-animated morphing. Pipe stdout straight into `grim` or `gpu-screen-recorder` via `mactoshell region`.
 - **Native Wallpaper (`Wallpaper.qml`, `Background.qml`):** Built-in desktop background rendered on `WlrLayer.Background` with smooth two-buffer crossfades (replacing `awww`/`swww`/`hyprpaper`). Persists the current path to `~/.cache/quickshell/wallpaper` and shares the cached image directly with the lockscreen.
-- **Two-Stage Lockscreen (`Lockscreen.qml`, `LockscreenView.qml`, `LockscreenSurface.qml`):** Minimalist Wayland `WlSessionLock` lockscreen featuring `Google Sans Flex` stacked vertical 24h clock (no seconds, zero idle animations), `ddd, MMM d` date, `Material Symbols` lock icon animating to `lock_open`, dimmed wallpaper backdrop, subtle auto-hiding `UPower` battery readout, borderless M3 Expressive rounded password pill with animated dots (pop-in on type, shrink-out on delete) and 7-shape morphing `M3LoadingIndicator.qml` below the pill during PAM verification, active-monitor-only input pill, and a safe non-locking preview mode with live visual variant toggles.
+- **Two-Stage Lockscreen (`Lockscreen.qml`, `LockscreenView.qml`, `LockscreenSurface.qml`, `LockscreenTransitionOverlay.qml`):** Minimalist Wayland `WlSessionLock` lockscreen featuring a seamless frosted-glass blur entrance transition (`MultiEffect`, `blurMax: 64`, atomic `WlSessionLock.secure` handoff), `Google Sans Flex` stacked vertical 24h clock (no seconds), `ddd, MMM d` date, `Material Symbols` lock icon animating to `lock_open`, blurred dimmed wallpaper backdrop, subtle auto-hiding `UPower` battery readout, borderless M3 Expressive rounded password pill with animated dots (pop-in on type, shrink-out on delete) and 7-shape morphing `M3LoadingIndicator.qml` below the pill during PAM verification, active-monitor-only input pill, and a safe non-locking preview mode with live visual variant toggles.
 - **Nix Packaging & `mactoshell` CLI (`flake.nix`, `nix/`):** Reproducible `x86_64-linux` Nix flake exporting the `mactoshell` package/CLI, NixOS module, and Home Manager module.
 - **Live Dynamic Theming (`Theme.qml`):** Watches `~/.cache/matugen/quickshell-colors.json` and smoothly animates M3 color tokens whenever your wallpaper palette updates—with a built-in M3 dark fallback palette if the file is absent.
 
@@ -77,7 +77,8 @@ A lightweight, Material Design 3 (M3) desktop shell built with [Quickshell](http
         ├── Battery.qml                      # Auto-hiding UPower battery chip (charging & low states)
         ├── Clock.qml                        # Clock & date chip (click toggles seconds)
         ├── LockscreenSurface.qml            # Shared two-stage M3 Expressive lockscreen UI
-        ├── LockscreenView.qml               # Hosts WlSessionLock and non-locking preview PanelWindow
+        ├── LockscreenTransitionOverlay.qml  # Glass blur pre-lock/preview entrance transition
+        ├── LockscreenView.qml               # Hosts WlSessionLock, pre-lock overlay, and preview PanelWindow
         ├── M3LoadingIndicator.qml           # M3 Expressive 7-shape morphing loading indicator
         ├── M3Pill.qml                       # Reusable M3 tonal pill container with state layer
         ├── Media.qml                        # Auto-hiding MPRIS now-playing chip
@@ -284,6 +285,7 @@ qs -p src ipc call lockscreen toggleClockAccent    # on_surface vs primary clock
 qs -p src ipc call lockscreen simulateVerify 2000  # Preview loading indicator
 qs -p src ipc call lockscreen simulateError        # Preview shake & error state
 qs -p src ipc call lockscreen simulateUnlock       # Preview lock_open transition
+qs -p src ipc call lockscreen replayTransition     # Replay the glass entrance transition
 
 # OSD
 qs -p src ipc call osd display volume_up 65 100 "65%" false

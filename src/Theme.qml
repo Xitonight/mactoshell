@@ -174,6 +174,8 @@ Singleton {
     readonly property int lockInactivityTimeout: 12000
     readonly property int lockBatterySize: 14
     readonly property int lockBatteryIconSize: 18
+    readonly property int lockPreLockDuration: 460
+    readonly property real lockGlassScale: 0.96
 
     // --- WhichKey Layout Metrics (M3 Expressive / Pixel Sheet) ---
     readonly property int whichKeyMaxWidth: 760
