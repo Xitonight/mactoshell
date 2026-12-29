@@ -112,6 +112,9 @@ Singleton {
     readonly property int pillPaddingX: 16
     readonly property int chipHeight: 38
 
+    // --- Bar Feature Toggles ---
+    property bool volumeFill: true
+
     // --- Workspace Connected Button Group Metrics ---
     readonly property int wsHeight: 30
     readonly property int wsTrackPad: 4
@@ -219,11 +222,17 @@ Singleton {
         }
     }
 
-    // Optional explicit IPC hook: `qs ipc call theme reload`
+    // Optional explicit IPC hooks: `qs ipc call theme ...`
     IpcHandler {
         target: "theme"
         function reload(): void {
             root.reload()
+        }
+        function toggleVolumeFill(): void {
+            root.volumeFill = !root.volumeFill
+        }
+        function setVolumeFill(enabled: bool): void {
+            root.volumeFill = enabled
         }
     }
 

@@ -213,7 +213,7 @@ The top bar is organized into three zones:
 | **Center** | `Clock` | `HH:mm · ddd, d MMM` with accented hour and tabular numerals. Click to toggle seconds (`HH:mm:ss`). |
 | **Right** | `Media` | Auto-hiding MPRIS chip with progress sweep and one-shot play/pause & track-change pulse. **LMB:** play/pause, **RMB:** next track. |
 | **Right** | `Tray` | Auto-hiding StatusNotifier tray. **LMB:** activate item, **RMB:** open context menu (when available). |
-| **Right** | `Volume` | PipeWire default sink volume with subtle progress fill. **LMB:** toggle mute, **scroll:** ±5% (clamped 0–150%). |
+| **Right** | `Volume` | PipeWire default sink volume with spring-driven primary fill (toggleable via IPC), nudge/pop, bucket icon snap, and >100% recoil. **LMB:** toggle mute, **scroll:** ±5% (clamped 0–150%). |
 | **Right** | `Network` | Event-driven via `nmcli monitor` (shared singleton, zero polling). Compact icon pill that expands to show connection name on hover. Click to refresh manually. |
 | **Right** | `Battery` | Auto-hiding `UPower` battery chip (zero polling) with percentage, charging (`primaryContainer`), and low-battery (`errorContainer`, ≤20%) tonal states. |
 | **Right** | `NotificationButton` | Shows bell icon (or `notifications_off` in DND) and unread count badge. **LMB:** toggle Notification Center, **RMB:** toggle DND. |
@@ -248,6 +248,10 @@ qs -p src ipc show
 
 # Reload matugen color palette manually
 qs -p src ipc call theme reload
+
+# Toggle volume pill primary color fill
+qs -p src ipc call theme toggleVolumeFill
+qs -p src ipc call theme setVolumeFill false
 
 # Wallpaper (native Background layer)
 qs -p src ipc call wallpaper set /path/to/image.png
