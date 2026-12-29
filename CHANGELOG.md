@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.2](https://github.com/Xitonight/mactoshell/compare/v0.7.1...v0.7.2) (2026-12-29)
+
+
+### Bug Fixes
+
+* **lockscreen:** fix and drastically improve animations ([a3f75cb](https://github.com/Xitonight/mactoshell/commit/a3f75cb5e644d70ebe4b569bece446b4d3d45831))
+
 ## [0.7.1](https://github.com/Xitonight/mactoshell/compare/v0.7.0...v0.7.1) (2026-12-29)
 
 
