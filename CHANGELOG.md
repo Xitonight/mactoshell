@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.7.1](https://github.com/Xitonight/mactoshell/compare/v0.7.0...v0.7.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* **whichkey:** fix animation on leaf keybinds press ([dcfb621](https://github.com/Xitonight/mactoshell/commit/dcfb621d045d9f8e8c28c62918305cb865e46e43))
+* **whichkey:** keep chord pressed until key release ([eae914b](https://github.com/Xitonight/mactoshell/commit/eae914b8409c7ac15f95773dadd013cdad18b975))
+* **whichkey:** resolve ASCII keys from event.key instead of event.text ([ff14288](https://github.com/Xitonight/mactoshell/commit/ff142888506ba36cb5fb85eac64b2c479ed3a413))
+
 ## [0.7.0](https://github.com/Xitonight/mactoshell/compare/v0.6.1...v0.7.0) (2026-12-29)
 
 
