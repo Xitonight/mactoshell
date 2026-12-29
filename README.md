@@ -16,6 +16,7 @@ A lightweight, Material Design 3 (M3) desktop shell built with [Quickshell](http
   - Smart `Super + N` IPC action (`smartAction`): focus inline reply → dismiss → toggle Notification Center.
 - **On-Screen Display (`Osd.qml`):** Click-through lower-center Material Design 3 Expressive Large slider with a split rounded track, vertical pill handle, inset icon, trailing stop indicator dot, outer drop shadow, and floating value indicator bubble for volume, brightness, or custom values—triggered via `mactoshell osd` with configurable backend commands.
 - **WhichKey Chord Overlay (`WhichKey.qml`):** Native `wlr-which-key` replacement with M3 Expressive modal styling, exclusive keyboard focus on the active monitor, live-reloading JSON config (`~/.config/mactoshell/whichkey.json` with `/etc/mactoshell/whichkey.json` fallback), NixOS/Home Manager options (`programs.mactoshell.whichKey.settings`), auto-flowing multi-column grid, clickable breadcrumb navigation, directional submenu transitions, per-item `Material Symbols` icons, `danger` styling, and `keepOpen: true` support for repeatable actions.
+- **Region Selector (`RegionSelector.qml`):** Native M3 Expressive `slurp` substitute inspired by HyprQuickFrame. Renders live over all monitors with dynamic `matugen` colors, a `16px` rounded-corner cutout, segmented external crosshair/edge guidelines, live `W × H` badge, instant confirm on release/click, and a bottom-center M3 Expressive connected button group (`R` Region, `W` Window, `S` Screen) with spring-animated morphing. Pipe stdout straight into `grim` or `gpu-screen-recorder` via `mactoshell region`.
 - **Native Wallpaper (`Wallpaper.qml`, `Background.qml`):** Built-in desktop background rendered on `WlrLayer.Background` with smooth two-buffer crossfades (replacing `awww`/`swww`/`hyprpaper`). Persists the current path to `~/.cache/quickshell/wallpaper` and shares the cached image directly with the lockscreen.
 - **Two-Stage Lockscreen (`Lockscreen.qml`, `LockscreenView.qml`, `LockscreenSurface.qml`):** Minimalist Wayland `WlSessionLock` lockscreen featuring `Google Sans Flex` stacked vertical 24h clock (no seconds, zero idle animations), `ddd, MMM d` date, `Material Symbols` lock icon animating to `lock_open`, dimmed wallpaper backdrop, subtle auto-hiding `UPower` battery readout, borderless M3 Expressive rounded password pill with animated dots (pop-in on type, shrink-out on delete) and 7-shape morphing `M3LoadingIndicator.qml` below the pill during PAM verification, active-monitor-only input pill, and a safe non-locking preview mode with live visual variant toggles.
 - **Nix Packaging & `mactoshell` CLI (`flake.nix`, `nix/`):** Reproducible `x86_64-linux` Nix flake exporting the `mactoshell` package/CLI, NixOS module, and Home Manager module.
@@ -58,7 +59,7 @@ A lightweight, Material Design 3 (M3) desktop shell built with [Quickshell](http
 ├── matugen/
 │   └── colors-quickshell.json               # Matugen M3 color template (also installed to share/matugen/)
 └── src/
-    ├── shell.qml                            # Entry point: Background + Bar + Notifications + Osd + WhichKey + Lockscreen
+    ├── shell.qml                            # Entry point: Background + Bar + Notifications + Osd + WhichKey + RegionSelector + Lockscreen
     ├── Bar.qml                              # Full-width solid M3 top bar (left/center/right layout)
     ├── Theme.qml                            # Singleton: M3 color tokens, typography, motion specs, live matugen FileView
     ├── Time.qml                             # Singleton: SystemClock formatting (HH:mm, HH:mm:ss, ddd, d MMM, ddd, MMM d)
@@ -67,6 +68,7 @@ A lightweight, Material Design 3 (M3) desktop shell built with [Quickshell](http
     ├── Lockscreen.qml                       # Singleton: Two-stage lock state, PamContext, UPower battery, IPC
     ├── Notifications.qml                    # Singleton: NotificationServer, history, popups, coalescing, DND, IPC
     ├── Osd.qml                              # Singleton: OSD state, auto-hide timer, IPC handler
+    ├── RegionSelector.qml                   # Singleton: M3 region/window/screen picker state, Hyprland client cache, IPC
     ├── WhichKey.qml                         # Singleton: WhichKey config watcher, navigation stack, key handler, IPC
     └── components/
         ├── ActiveWindow.qml                 # Focused Hyprland toplevel title (auto-hides)
@@ -85,6 +87,7 @@ A lightweight, Material Design 3 (M3) desktop shell built with [Quickshell](http
         ├── NotificationCenter.qml           # Top-center Notification Center drawer
         ├── NotificationPopups.qml           # Top-center toast popup stack (ScriptModel + smooth animations)
         ├── Osd.qml                          # Lower-center click-through M3 Expressive slider OSD overlay
+        ├── RegionSelector.qml               # Live multi-monitor rounded cutout & connected button group picker
         ├── Tray.qml                         # Auto-hiding StatusNotifier system tray
         ├── Volume.qml                       # PipeWire volume chip (click mute, scroll ±5%)
         ├── WhichKey.qml                     # M3 Expressive WhichKey chord overlay
@@ -175,6 +178,13 @@ mactoshell osd volume up | down | mute | show [-- <custom cmd>]
 mactoshell osd brightness up | down | show [-- <custom cmd>]
 mactoshell osd show --icon volume_up --value 65 --label "65%" [--max 100] [--muted]
 mactoshell osd hide
+
+# Region Selector (slurp substitute — Unix-pipeable)
+mactoshell region                                  # Output "X,Y WxH" (exit 1 on cancel)
+mactoshell region --mode window                    # Start in window snap mode (region | window | screen)
+mactoshell region --format gsr                     # Output "WxH+X+Y" for gpu-screen-recorder
+grim -g "$(mactoshell region)" - | wl-copy         # Region screenshot to clipboard
+gpu-screen-recorder -w region -region "$(mactoshell region --format gsr)" -o out.mp4
 
 # Info
 mactoshell path               # Print packaged shell & matugen template paths
@@ -278,6 +288,11 @@ qs -p src ipc call lockscreen simulateUnlock       # Preview lock_open transitio
 # OSD
 qs -p src ipc call osd display volume_up 65 100 "65%" false
 qs -p src ipc call osd hide
+
+# Region Selector
+qs -p src ipc call region toggle region            # Preview/toggle overlay ("region" | "window" | "screen")
+qs -p src ipc call region setMode window
+qs -p src ipc call region cancel
 
 # WhichKey
 qs -p src ipc call whichkey toggle

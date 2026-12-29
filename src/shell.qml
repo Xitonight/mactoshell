@@ -8,5 +8,6 @@ Scope {
     Components.NotificationCenter {}
     Components.Osd {}
     Components.WhichKey {}
+    Components.RegionSelector {}
     Components.LockscreenView {}
 }

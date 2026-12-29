@@ -186,6 +186,25 @@ Singleton {
     readonly property int whichKeyMargin: 20
     readonly property real whichKeyScrimOpacity: 0.28
 
+    // --- Region Selector Layout Metrics (M3 Expressive slurp substitute) ---
+    readonly property real regionScrimOpacity: 0.45
+    readonly property int regionCornerRadius: cornerLg
+    readonly property int regionBorderWidth: 2
+    readonly property int regionGuideWidth: 2
+    readonly property int regionGuideDash: 4
+    readonly property int regionGuideGap: 5
+    readonly property real regionGuideOpacity: 0.65
+    readonly property int regionBadgeOffset: 10
+    readonly property int regionToolbarBottomMargin: 28
+    readonly property int regionToolbarHeight: 48
+    readonly property int regionToolbarPad: 5
+    readonly property int regionBtnGap: 3
+    readonly property int regionBtnHeight: 38
+    readonly property int regionBtnInnerRadius: 8
+    readonly property int regionBtnOuterRadius: 19
+    readonly property int regionAnimDuration: 260
+    readonly property int regionConfirmDuration: 120
+
     function applyPalette(jsonText) {
         if (!jsonText || jsonText.trim().length === 0)
             return

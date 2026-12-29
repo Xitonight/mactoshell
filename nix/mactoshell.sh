@@ -42,6 +42,10 @@ IPC & Shortcuts:
                                 smart | toggle | dnd | clear
   whichkey <cmd>              Shorthand for WhichKey IPC:
                                 toggle | open [menuId] | close | reload
+  region [options]            M3 Expressive slurp substitute (alias: slurp):
+                                --mode <region|window|screen>  Initial mode (default: region)
+                                --format <slurp|gsr>           Output format (default: slurp)
+                                Prints "X,Y WxH" (or "WxH+X+Y" for gsr); exits 1 on cancel
 
 OSD:
   osd volume <up|down|mute|show> [-- <cmd...>]
@@ -382,6 +386,91 @@ handle_osd() {
   esac
 }
 
+handle_region() {
+  local mode="region"
+  local format="slurp"
+
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+    --mode | -m)
+      mode="${2:?Missing value for $1}"
+      shift 2
+      ;;
+    --format | -f)
+      format="${2:?Missing value for $1}"
+      shift 2
+      ;;
+    help | -h | --help)
+      usage
+      exit 0
+      ;;
+    *)
+      echo "Unknown option for 'region': $1" >&2
+      usage
+      exit 1
+      ;;
+    esac
+  done
+
+  case "$mode" in
+  r | region | w | window | s | screen | output | monitor) ;;
+  *)
+    echo "Invalid mode '$mode' (expected: region, window, or screen)" >&2
+    exit 1
+    ;;
+  esac
+
+  case "$format" in
+  slurp | gsr) ;;
+  *)
+    echo "Invalid format '$format' (expected: slurp or gsr)" >&2
+    exit 1
+    ;;
+  esac
+
+  REGION_TMPDIR="$(mktemp -d "${XDG_RUNTIME_DIR:-/tmp}/mactoshell-region.XXXXXX")"
+  local fifo="${REGION_TMPDIR}/out"
+  mkfifo -m 600 "$fifo"
+
+  cleanup_region() {
+    if [[ -n ${REGION_TMPDIR:-} ]]; then
+      rm -rf "$REGION_TMPDIR"
+      REGION_TMPDIR=""
+    fi
+  }
+  cancel_and_exit() {
+    "$QUICKSHELL" -p "$SHARE_DIR" ipc call region cancel >/dev/null 2>&1 || true
+    cleanup_region
+    exit 130
+  }
+  trap cleanup_region EXIT
+  trap cancel_and_exit INT TERM
+
+  if ! "$QUICKSHELL" -p "$SHARE_DIR" ipc call region pick "$fifo" "$mode" >/dev/null; then
+    exit 1
+  fi
+
+  local result=""
+  if ! IFS= read -r result <"$fifo"; then
+    exit 1
+  fi
+
+  if [[ -z $result || $result == "CANCEL" ]]; then
+    exit 1
+  fi
+
+  if [[ $format == "gsr" ]]; then
+    # Convert "X,Y WxH" -> "WxH+X+Y" for gpu-screen-recorder
+    local coords dims x y w h
+    read -r coords dims <<<"$result"
+    IFS=',' read -r x y <<<"$coords"
+    IFS='x' read -r w h <<<"$dims"
+    printf '%sx%s+%s+%s\n' "$w" "$h" "$x" "$y"
+  else
+    printf '%s\n' "$result"
+  fi
+}
+
 cmd="${1:-start}"
 if [[ $# -gt 0 ]]; then
   shift
@@ -473,6 +562,9 @@ whichkey | wk)
     exit 1
     ;;
   esac
+  ;;
+region | slurp)
+  handle_region "$@"
   ;;
 path)
   echo "shell:    $SHARE_DIR"
