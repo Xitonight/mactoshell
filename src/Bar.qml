@@ -74,7 +74,7 @@ Scope {
                     anchors.centerIn: parent
                 }
 
-                // --- Right: Media + Tray + M3 Connected Status Group (Volume · Network · Notifications) ---
+                // --- Right: Media + Tray + M3 Connected Status Group (Volume · Network · Battery · Notifications) ---
                 RowLayout {
                     anchors.right: parent.right
                     anchors.rightMargin: 12
@@ -96,6 +96,11 @@ Scope {
                         Components.Network {
                             leftRadius: expanded ? Theme.chipHeight / 2 : Theme.cornerSm
                             rightRadius: expanded ? Theme.chipHeight / 2 : Theme.cornerSm
+                        }
+
+                        Components.Battery {
+                            leftRadius: Theme.cornerSm
+                            rightRadius: Theme.cornerSm
                         }
 
                         Components.NotificationButton {

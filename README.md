@@ -6,7 +6,7 @@ A lightweight, Material Design 3 (M3) desktop shell built with [Quickshell](http
 
 - **Material Design 3 Top Bar (`Bar.qml`):** Full-width solid tonal surface with a subtle top highlight sheen, bottom hairline divider, and click-through concave rounded screen corners (`BarCorner.qml`). Multi-monitor ready via `Quickshell.screens`.
 - **Hyprland Integration:** M3 Expressive connected button group workspace indicator (`Workspaces.qml`) with dynamic inner/outer corner radii, a leading `check` cue on the active capsule, high-contrast urgent styling, and empty dots that reveal their number on hover, plus an auto-hiding focused window title (`ActiveWindow.qml`).
-- **System Status & Media Chips:** Tabular-numeral clock & date (`Clock.qml`), auto-hiding MPRIS now-playing chip with progress fill and animated pulse (`Media.qml`), auto-hiding StatusNotifier system tray (`Tray.qml`), PipeWire volume control with progress fill (`Volume.qml`), and `nmcli` network indicator (`Network.qml`).
+- **System Status & Media Chips:** Tabular-numeral clock & date (`Clock.qml`), auto-hiding MPRIS now-playing chip with progress fill and animated pulse (`Media.qml`), auto-hiding StatusNotifier system tray (`Tray.qml`), PipeWire volume control (`Volume.qml`), `nmcli` network indicator (`Network.qml`), and auto-hiding `UPower` battery indicator (`Battery.qml`).
 - **Notification System (`Notifications.qml`):**
   - Full `org.freedesktop.Notifications` daemon via `Quickshell.Services.Notifications` (`keepOnReload: true`).
   - Smoothly animated top-center floating toast stack (`NotificationPopups.qml`) and scrollable Notification Center drawer (`NotificationCenter.qml`).
@@ -70,6 +70,7 @@ A lightweight, Material Design 3 (M3) desktop shell built with [Quickshell](http
         ├── ActiveWindow.qml                 # Focused Hyprland toplevel title (auto-hides)
         ├── Background.qml                   # Native WlrLayer.Background wallpaper with crossfade
         ├── BarCorner.qml                    # Concave screen-corner fillet beneath the bar
+        ├── Battery.qml                      # Auto-hiding UPower battery chip (charging & low states)
         ├── Clock.qml                        # Clock & date chip (click toggles seconds)
         ├── LockscreenSurface.qml            # Shared two-stage M3 Expressive lockscreen UI
         ├── LockscreenView.qml               # Hosts WlSessionLock and non-locking preview PanelWindow
@@ -214,6 +215,7 @@ The top bar is organized into three zones:
 | **Right** | `Tray` | Auto-hiding StatusNotifier tray. **LMB:** activate item, **RMB:** open context menu (when available). |
 | **Right** | `Volume` | PipeWire default sink volume with subtle progress fill. **LMB:** toggle mute, **scroll:** ±5% (clamped 0–150%). |
 | **Right** | `Network` | Event-driven via `nmcli monitor` (shared singleton, zero polling). Compact icon pill that expands to show connection name on hover. Click to refresh manually. |
+| **Right** | `Battery` | Auto-hiding `UPower` battery chip (zero polling) with percentage, charging (`primaryContainer`), and low-battery (`errorContainer`, ≤20%) tonal states. |
 | **Right** | `NotificationButton` | Shows bell icon (or `notifications_off` in DND) and unread count badge. **LMB:** toggle Notification Center, **RMB:** toggle DND. |
 
 ## Notifications
