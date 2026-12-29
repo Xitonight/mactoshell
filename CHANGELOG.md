@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.1](https://github.com/Xitonight/mactoshell/compare/v0.6.0...v0.6.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* **whichkey:** prevent submenu shortcuts from spawning activated ([6527332](https://github.com/Xitonight/mactoshell/commit/65273327efb50acd2cd19deb18478815c07d8e7f))
+
 ## [0.6.0](https://github.com/Xitonight/mactoshell/compare/v0.5.0...v0.6.0) (2026-12-29)
 
 
