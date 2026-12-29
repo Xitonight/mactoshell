@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/Xitonight/mactoshell/compare/v0.4.1...v0.5.0) (2026-12-29)
+
+
+### Features
+
+* **bar:** add battery indicator ([8c57e25](https://github.com/Xitonight/mactoshell/commit/8c57e2558ea7d63bd6086ccbb75da6519a9e4024))
+
 ## [0.4.1](https://github.com/Xitonight/mactoshell/compare/v0.4.0...v0.4.1) (2026-12-28)
 
 
