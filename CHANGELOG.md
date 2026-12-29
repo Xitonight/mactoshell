@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.7.0](https://github.com/Xitonight/mactoshell/compare/v0.6.1...v0.7.0) (2026-12-29)
+
+
+### Features
+
+* implement custom region selector (slurp alternative) ([bf31c4f](https://github.com/Xitonight/mactoshell/commit/bf31c4ffeb81a3de30374989dbc72a70e729adbd))
+
+
+### Bug Fixes
+
+* **region:** fix (and improve) animations when switching between modes ([cce8ef5](https://github.com/Xitonight/mactoshell/commit/cce8ef5dae0285039e0c7a514cf8a7b02bc17c0e))
+
 ## [0.6.1](https://github.com/Xitonight/mactoshell/compare/v0.6.0...v0.6.1) (2026-12-29)
 
 
