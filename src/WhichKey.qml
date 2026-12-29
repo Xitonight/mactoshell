@@ -232,6 +232,9 @@ Singleton {
         if (!item)
             return
         if (Array.isArray(item.submenu)) {
+            // Clear activeKey BEFORE swapping stack so a child item sharing the
+            // same key (e.g. Record -> Region both on "r") never spawns activated.
+            root.activeKey = ""
             root.stack = [...root.stack,
                 {
                     title: item.desc || item.title || item.key || "Menu",
@@ -241,7 +244,6 @@ Singleton {
             ]
             root.navDirection = 1
             root.navSerial += 1
-            root.activeKey = ""
             return
         }
 
