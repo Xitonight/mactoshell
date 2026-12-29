@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/Xitonight/mactoshell/compare/v0.5.0...v0.6.0) (2026-12-29)
+
+
+### Features
+
+* implement which-key module ([88eaf8b](https://github.com/Xitonight/mactoshell/commit/88eaf8b38b8933f5c55a588071a9f608bb2a2d9d))
+
 ## [0.5.0](https://github.com/Xitonight/mactoshell/compare/v0.4.1...v0.5.0) (2026-12-29)
 
 
