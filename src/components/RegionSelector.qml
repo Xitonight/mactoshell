@@ -84,12 +84,51 @@ Scope {
             }
 
             readonly property bool hasSelection: targetRect !== null && targetRect.width >= 2 && targetRect.height >= 2
-            readonly property bool animateSelection: RegionSelector.mode !== "region" && !dragging
+            property bool springReady: false
+            readonly property bool animateSelection: RegionSelector.mode === "window" && !dragging && springReady
+            property real enterScale: 1.0
+            property real enterOpacity: 1.0
+
+            function triggerSelectionEnterAnim() {
+                springReady = false
+                enterScale = 0.965
+                enterOpacity = 0.0
+                enterAnim.restart()
+                overlayCanvas.requestPaint()
+                Qt.callLater(() => {
+                    if (RegionSelector.mode === "window" && overlayWin.hasSelection)
+                        overlayWin.springReady = true
+                })
+            }
+
+            ParallelAnimation {
+                id: enterAnim
+                NumberAnimation {
+                    target: overlayWin
+                    property: "enterScale"
+                    from: 0.965
+                    to: 1.0
+                    duration: 200
+                    easing.type: Easing.OutCubic
+                }
+                NumberAnimation {
+                    target: overlayWin
+                    property: "enterOpacity"
+                    from: 0.0
+                    to: 1.0
+                    duration: 160
+                    easing.type: Easing.OutCubic
+                }
+            }
 
             function resetState() {
                 dragging = false
+                springReady = false
                 hoveredWindow = null
                 cursorInScreen = false
+                enterAnim.stop()
+                enterScale = 1.0
+                enterOpacity = 1.0
             }
 
             function updateHoveredWindow() {
@@ -130,7 +169,15 @@ Scope {
                 }
                 function onModeChanged() {
                     overlayWin.dragging = false
+                    overlayWin.springReady = false
                     overlayWin.updateHoveredWindow()
+                    if (RegionSelector.mode !== "region" && overlayWin.hasSelection)
+                        overlayWin.triggerSelectionEnterAnim()
+                    else {
+                        enterAnim.stop()
+                        overlayWin.enterScale = 1.0
+                        overlayWin.enterOpacity = 1.0
+                    }
                     overlayCanvas.requestPaint()
                 }
                 function onClientsChanged() {
@@ -148,7 +195,11 @@ Scope {
                         overlayWin.cursorInScreen = true
                         if (RegionSelector.mode === "window") {
                             overlayWin.updateHoveredWindow()
+                            if (overlayWin.hasSelection && !overlayWin.springReady)
+                                overlayWin.triggerSelectionEnterAnim()
                             overlayCanvas.requestPaint()
+                        } else if (RegionSelector.mode === "screen") {
+                            overlayWin.triggerSelectionEnterAnim()
                         }
                     }
                 }
@@ -358,7 +409,7 @@ Scope {
                         }
                     }
 
-                    // 2. Rounded M3 selection border (springs smoothly in window/screen modes)
+                    // 2. Rounded M3 selection border (springs smoothly between windows, pops in on mode switch)
                     Rectangle {
                         id: selFrame
                         visible: overlayWin.hasSelection
@@ -366,7 +417,9 @@ Scope {
                         border.color: RegionSelector.confirming ? Theme.on_primary : Theme.primary
                         border.width: RegionSelector.confirming ? Theme.regionBorderWidth + 2 : Theme.regionBorderWidth
                         radius: Math.min(Theme.regionCornerRadius, width / 2, height / 2)
-                        scale: RegionSelector.confirming ? 1.018 : 1.0
+                        transformOrigin: Item.Center
+                        opacity: RegionSelector.mode === "region" ? 1.0 : overlayWin.enterOpacity
+                        scale: RegionSelector.confirming ? 1.018 : (RegionSelector.mode === "region" ? 1.0 : overlayWin.enterScale)
 
                         x: overlayWin.targetRect ? overlayWin.targetRect.x : 0
                         y: overlayWin.targetRect ? overlayWin.targetRect.y : 0
@@ -380,6 +433,7 @@ Scope {
                         onVisibleChanged: overlayCanvas.requestPaint()
 
                         Behavior on scale {
+                            enabled: RegionSelector.confirming
                             NumberAnimation {
                                 duration: Theme.regionConfirmDuration
                                 easing.type: Easing.OutCubic
@@ -439,8 +493,8 @@ Scope {
                         readonly property string sizeText: `${Math.round(selFrame.width)} × ${Math.round(selFrame.height)}`
                         readonly property string labelText: overlayWin.targetRect ? (overlayWin.targetRect.label || "") : ""
 
-                        visible: showBadge || opacity > 0.01
-                        opacity: showBadge ? 1 : 0
+                        visible: showBadge
+                        opacity: RegionSelector.mode === "region" ? 1 : overlayWin.enterOpacity
                         height: 30
                         width: badgeRow.implicitWidth + 20
                         radius: Theme.cornerFull
@@ -461,13 +515,6 @@ Scope {
                             if (above >= 12)
                                 return above
                             return Math.max(12, selFrame.y + 12)
-                        }
-
-                        Behavior on opacity {
-                            NumberAnimation {
-                                duration: Theme.effectsFastDuration
-                                easing.type: Easing.OutCubic
-                            }
                         }
 
                         Row {
@@ -514,8 +561,13 @@ Scope {
 
                         onEntered: {
                             overlayWin.cursorInScreen = true
-                            if (RegionSelector.mode === "window")
+                            if (RegionSelector.mode === "window") {
                                 overlayWin.updateHoveredWindow()
+                                if (overlayWin.hasSelection && !overlayWin.springReady)
+                                    overlayWin.triggerSelectionEnterAnim()
+                            } else if (RegionSelector.mode === "screen") {
+                                overlayWin.triggerSelectionEnterAnim()
+                            }
                             if (RegionSelector.mode !== "region")
                                 overlayCanvas.requestPaint()
                         }
@@ -523,6 +575,7 @@ Scope {
                         onExited: {
                             if (!overlayWin.dragging) {
                                 overlayWin.cursorInScreen = false
+                                overlayWin.springReady = false
                                 overlayWin.hoveredWindow = null
                                 if (RegionSelector.mode !== "region")
                                     overlayCanvas.requestPaint()
