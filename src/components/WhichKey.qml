@@ -17,14 +17,29 @@ Scope {
             screen: modelData
 
             readonly property string focusedMonitorName: Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : ""
+            property string targetMonitorName: ""
             readonly property bool isTargetScreen: {
-                if (focusedMonitorName.length > 0)
-                    return modelData.name === focusedMonitorName
+                const target = targetMonitorName.length > 0 ? targetMonitorName : focusedMonitorName
+                if (target.length > 0)
+                    return modelData.name === target
                 return Quickshell.screens.length > 0 && modelData === Quickshell.screens[0]
             }
 
             readonly property bool activeOnScreen: WhichKey.shown && isTargetScreen
             readonly property bool shouldRender: activeOnScreen || (isTargetScreen && cardWrap.opacity > 0.01)
+
+            Connections {
+                target: WhichKey
+                function onShownChanged() {
+                    if (WhichKey.shown) {
+                        Hyprland.refreshMonitors()
+                        wkWindow.targetMonitorName = Hyprland.focusedMonitor ? Hyprland.focusedMonitor.name : ""
+                        if (wkWindow.activeOnScreen) {
+                            Qt.callLater(() => keyScope.forceActiveFocus())
+                        }
+                    }
+                }
+            }
 
             visible: shouldRender
             color: "transparent"
@@ -41,9 +56,17 @@ Scope {
             WlrLayershell.exclusionMode: ExclusionMode.Ignore
             WlrLayershell.keyboardFocus: activeOnScreen ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
+            onVisibleChanged: {
+                if (visible && activeOnScreen) {
+                    Qt.callLater(() => keyScope.forceActiveFocus())
+                } else if (!visible && !WhichKey.shown) {
+                    wkWindow.targetMonitorName = ""
+                }
+            }
+
             onActiveOnScreenChanged: {
                 if (activeOnScreen) {
-                    keyScope.forceActiveFocus()
+                    Qt.callLater(() => keyScope.forceActiveFocus())
                 }
             }
 

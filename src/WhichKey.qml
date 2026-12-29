@@ -316,6 +316,15 @@ Singleton {
         if (event.key >= Qt.Key_F1 && event.key <= Qt.Key_F12) {
             return `F${event.key - Qt.Key_F1 + 1}`
         }
+        // Resolve ASCII letters and digits from event.key directly so stale Wayland/XKB
+        // modifier state (e.g. right after SUPER+Space) never leaves event.text empty.
+        if (event.key >= Qt.Key_A && event.key <= Qt.Key_Z) {
+            const ch = String.fromCharCode(event.key)
+            return (event.modifiers & Qt.ShiftModifier) ? ch : ch.toLowerCase()
+        }
+        if (event.key >= Qt.Key_0 && event.key <= Qt.Key_9 && !(event.modifiers & Qt.ShiftModifier)) {
+            return String.fromCharCode(event.key)
+        }
         if (typeof event.text === "string" && event.text.length > 0) {
             return event.text
         }
