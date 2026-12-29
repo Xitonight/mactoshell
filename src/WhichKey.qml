@@ -37,7 +37,10 @@ Singleton {
     property int navDirection: 0      // 1 = forward, -1 = backward, 0 = initial open
     property int navSerial: 0         // Increments on navigation to trigger transition animations
     property string activeKey: ""     // Briefly highlights the pressed/clicked keycap
-    property var pendingItem: null    // Item waiting for keycap pop delay before execute/descend
+    property var pendingItem: null    // Item waiting for keycap pop delay (mouse clicks / quick taps)
+    property var pressedItem: null    // Item currently held down via keyboard (fires on release)
+    property double pressedAt: 0      // Timestamp of key press for minimum visual feedback duration
+    readonly property int minPressMs: 85
 
     readonly property var currentNode: stack.length > 0 ? stack[stack.length - 1] : {
         title: config.title || "Shortcuts",
@@ -176,7 +179,9 @@ Singleton {
         }
 
         actionTimer.stop()
+        clearKeyTimer.stop()
         root.pendingItem = null
+        root.pressedItem = null
         root.activeKey = ""
         root.stack = [startNode]
         root.navDirection = 0
@@ -186,7 +191,9 @@ Singleton {
 
     function close() {
         actionTimer.stop()
+        clearKeyTimer.stop()
         root.pendingItem = null
+        root.pressedItem = null
         root.activeKey = ""
         root.shown = false
     }
@@ -205,7 +212,9 @@ Singleton {
         }
         root.activeKey = ""
         root.pendingItem = null
+        root.pressedItem = null
         actionTimer.stop()
+        clearKeyTimer.stop()
         root.stack = root.stack.slice(0, root.stack.length - 1)
         root.navDirection = -1
         root.navSerial += 1
@@ -216,7 +225,9 @@ Singleton {
             return
         root.activeKey = ""
         root.pendingItem = null
+        root.pressedItem = null
         actionTimer.stop()
+        clearKeyTimer.stop()
         root.stack = root.stack.slice(0, index + 1)
         root.navDirection = -1
         root.navSerial += 1
@@ -252,7 +263,8 @@ Singleton {
         }
 
         if (item.keepOpen === true) {
-            clearKeyTimer.restart()
+            if (root.activeKey.length > 0)
+                clearKeyTimer.restart()
         } else {
             root.close()
         }
@@ -263,6 +275,7 @@ Singleton {
             return
         root.activeKey = String(item.key || "")
         root.pendingItem = item
+        actionTimer.interval = root.minPressMs
         actionTimer.restart()
     }
 
@@ -335,9 +348,20 @@ Singleton {
         }
     }
 
+    function keyMatchesItem(item, keyStr) {
+        if (!item || typeof item.key !== "string" || keyStr.length === 0)
+            return false
+        return item.key === keyStr || (item.key === " " && keyStr === "Space") || (item.key === "Enter" && keyStr === "Return")
+    }
+
     function handleKeyEvent(event) {
         if (!event || !root.shown)
             return false
+
+        if (event.isAutoRepeat) {
+            event.accepted = true
+            return true
+        }
 
         if (event.key === Qt.Key_Escape) {
             event.accepted = true
@@ -361,25 +385,58 @@ Singleton {
         const items = root.currentItems
         for (let i = 0; i < items.length; i++) {
             const item = items[i]
-            if (!item || typeof item.key !== "string")
-                continue
-            if (item.key === keyStr || (item.key === " " && keyStr === "Space") || (item.key === "Enter" && keyStr === "Return")) {
+            if (root.keyMatchesItem(item, keyStr)) {
                 event.accepted = true
-                root.triggerItem(item)
+                actionTimer.stop()
+                clearKeyTimer.stop()
+                root.pendingItem = null
+                root.pressedItem = item
+                root.pressedAt = Date.now()
+                root.activeKey = String(item.key)
                 return true
             }
         }
         return false
     }
 
+    function handleKeyReleaseEvent(event) {
+        if (!event || !root.shown || !root.pressedItem)
+            return false
+
+        if (event.isAutoRepeat) {
+            event.accepted = true
+            return true
+        }
+
+        const keyStr = root.normalizeKeyEvent(event)
+        if (!root.keyMatchesItem(root.pressedItem, keyStr))
+            return false
+
+        event.accepted = true
+        const item = root.pressedItem
+        root.pressedItem = null
+
+        const remaining = root.minPressMs - (Date.now() - root.pressedAt)
+        if (remaining > 0) {
+            root.pendingItem = item
+            actionTimer.interval = Math.ceil(remaining)
+            actionTimer.restart()
+        } else {
+            root.activeKey = ""
+            root.performItemAction(item)
+        }
+        return true
+    }
+
     // Short delay so the pressed keycap feedback is visibly crisp before close/descend
     Timer {
         id: actionTimer
-        interval: 65
+        interval: root.minPressMs
         repeat: false
         onTriggered: {
             const item = root.pendingItem
             root.pendingItem = null
+            root.activeKey = ""
             root.performItemAction(item)
         }
     }

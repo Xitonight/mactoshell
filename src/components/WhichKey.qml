@@ -67,6 +67,10 @@ Scope {
                     WhichKey.handleKeyEvent(event)
                 }
 
+                Keys.onReleased: event => {
+                    WhichKey.handleKeyReleaseEvent(event)
+                }
+
                 // Optional scrim (off by default for bottom-right corner sheet)
                 Rectangle {
                     id: scrim
