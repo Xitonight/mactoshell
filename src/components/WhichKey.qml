@@ -476,7 +476,7 @@ Scope {
 
                                                 Layout.fillWidth: true
                                                 Layout.preferredHeight: Theme.whichKeyTileHeight
-                                                radius: isActivated ? Theme.cornerFull : Theme.cornerLg
+                                                radius: isActivated ? Math.round(Theme.whichKeyTileHeight / 2) : Theme.cornerLg
 
                                                 color: {
                                                     if (isActivated)
@@ -489,10 +489,9 @@ Scope {
                                                 scale: isActivated ? 0.96 : (tileMouse.pressed ? 0.98 : 1.0)
 
                                                 Behavior on radius {
-                                                    SpringAnimation {
-                                                        spring: 6.0
-                                                        damping: 0.45
-                                                        epsilon: 0.25
+                                                    NumberAnimation {
+                                                        duration: 120
+                                                        easing.type: Easing.OutCubic
                                                     }
                                                 }
 
