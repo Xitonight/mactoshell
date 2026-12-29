@@ -7,6 +7,7 @@ self:
 }:
 let
   cfg = config.programs.mactoshell;
+  jsonFormat = pkgs.formats.json { };
   osdVars = lib.filterAttrs (_: v: v != null) {
     MACTOSHELL_VOLUME_UP = cfg.osd.volumeUp;
     MACTOSHELL_VOLUME_BOOST_UP = cfg.osd.volumeBoostUp;
@@ -110,6 +111,35 @@ in
         description = "Custom shell command that prints `<percent>` for the brightness OSD.";
       };
     };
+
+    whichKey = {
+      settings = lib.mkOption {
+        type = lib.types.nullOr jsonFormat.type;
+        default = null;
+        example = lib.literalExpression ''
+          {
+            title = "Shortcuts";
+            position = "bottom-right";
+            scrim = false;
+            items = [
+              { key = "t"; desc = "Terminal"; icon = "terminal"; cmd = "kitty"; }
+              {
+                key = "p";
+                desc = "Power";
+                icon = "power_settings_new";
+                danger = true;
+                submenu = [
+                  { key = "l"; desc = "Lock"; icon = "lock"; cmd = "mactoshell ipc call lockscreen lock"; }
+                  { key = "r"; desc = "Reboot"; icon = "restart_alt"; danger = true; cmd = "systemctl reboot"; }
+                  { key = "p"; desc = "Power Off"; icon = "power_settings_new"; danger = true; cmd = "systemctl poweroff"; }
+                ];
+              }
+            ];
+          }
+        '';
+        description = "JSON configuration written to `~/.config/mactoshell/whichkey.json` for the built-in M3 Expressive WhichKey overlay.";
+      };
+    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -125,6 +155,10 @@ in
 
     xdg.configFile."mactoshell/env" = lib.mkIf (osdVars != { }) {
       text = osdEnvText;
+    };
+
+    xdg.configFile."mactoshell/whichkey.json" = lib.mkIf (cfg.whichKey.settings != null) {
+      source = jsonFormat.generate "whichkey.json" cfg.whichKey.settings;
     };
 
     systemd.user.services.mactoshell = lib.mkIf cfg.systemd.enable {

@@ -15,6 +15,7 @@ A lightweight, Material Design 3 (M3) desktop shell built with [Quickshell](http
   - Do Not Disturb (DND) mode that suppresses popups while still recording history.
   - Smart `Super + N` IPC action (`smartAction`): focus inline reply → dismiss → toggle Notification Center.
 - **On-Screen Display (`Osd.qml`):** Click-through lower-center Material Design 3 Expressive Large slider with a split rounded track, vertical pill handle, inset icon, trailing stop indicator dot, outer drop shadow, and floating value indicator bubble for volume, brightness, or custom values—triggered via `mactoshell osd` with configurable backend commands.
+- **WhichKey Chord Overlay (`WhichKey.qml`):** Native `wlr-which-key` replacement with M3 Expressive modal styling, exclusive keyboard focus on the active monitor, live-reloading JSON config (`~/.config/mactoshell/whichkey.json` with `/etc/mactoshell/whichkey.json` fallback), NixOS/Home Manager options (`programs.mactoshell.whichKey.settings`), auto-flowing multi-column grid, clickable breadcrumb navigation, directional submenu transitions, per-item `Material Symbols` icons, `danger` styling, and `keepOpen: true` support for repeatable actions.
 - **Native Wallpaper (`Wallpaper.qml`, `Background.qml`):** Built-in desktop background rendered on `WlrLayer.Background` with smooth two-buffer crossfades (replacing `awww`/`swww`/`hyprpaper`). Persists the current path to `~/.cache/quickshell/wallpaper` and shares the cached image directly with the lockscreen.
 - **Two-Stage Lockscreen (`Lockscreen.qml`, `LockscreenView.qml`, `LockscreenSurface.qml`):** Minimalist Wayland `WlSessionLock` lockscreen featuring `Google Sans Flex` stacked vertical 24h clock (no seconds, zero idle animations), `ddd, MMM d` date, `Material Symbols` lock icon animating to `lock_open`, dimmed wallpaper backdrop, subtle auto-hiding `UPower` battery readout, borderless M3 Expressive rounded password pill with animated dots (pop-in on type, shrink-out on delete) and 7-shape morphing `M3LoadingIndicator.qml` below the pill during PAM verification, active-monitor-only input pill, and a safe non-locking preview mode with live visual variant toggles.
 - **Nix Packaging & `mactoshell` CLI (`flake.nix`, `nix/`):** Reproducible `x86_64-linux` Nix flake exporting the `mactoshell` package/CLI, NixOS module, and Home Manager module.
@@ -57,7 +58,7 @@ A lightweight, Material Design 3 (M3) desktop shell built with [Quickshell](http
 ├── matugen/
 │   └── colors-quickshell.json               # Matugen M3 color template (also installed to share/matugen/)
 └── src/
-    ├── shell.qml                            # Entry point: Background + Bar + Notifications + Osd + Lockscreen
+    ├── shell.qml                            # Entry point: Background + Bar + Notifications + Osd + WhichKey + Lockscreen
     ├── Bar.qml                              # Full-width solid M3 top bar (left/center/right layout)
     ├── Theme.qml                            # Singleton: M3 color tokens, typography, motion specs, live matugen FileView
     ├── Time.qml                             # Singleton: SystemClock formatting (HH:mm, HH:mm:ss, ddd, d MMM, ddd, MMM d)
@@ -66,6 +67,7 @@ A lightweight, Material Design 3 (M3) desktop shell built with [Quickshell](http
     ├── Lockscreen.qml                       # Singleton: Two-stage lock state, PamContext, UPower battery, IPC
     ├── Notifications.qml                    # Singleton: NotificationServer, history, popups, coalescing, DND, IPC
     ├── Osd.qml                              # Singleton: OSD state, auto-hide timer, IPC handler
+    ├── WhichKey.qml                         # Singleton: WhichKey config watcher, navigation stack, key handler, IPC
     └── components/
         ├── ActiveWindow.qml                 # Focused Hyprland toplevel title (auto-hides)
         ├── Background.qml                   # Native WlrLayer.Background wallpaper with crossfade
@@ -85,6 +87,7 @@ A lightweight, Material Design 3 (M3) desktop shell built with [Quickshell](http
         ├── Osd.qml                          # Lower-center click-through M3 Expressive slider OSD overlay
         ├── Tray.qml                         # Auto-hiding StatusNotifier system tray
         ├── Volume.qml                       # PipeWire volume chip (click mute, scroll ±5%)
+        ├── WhichKey.qml                     # M3 Expressive WhichKey chord overlay
         └── Workspaces.qml                   # M3 Expressive connected button group for Hyprland workspaces
 ```
 
@@ -165,6 +168,7 @@ mactoshell logs               # Follow systemd user service logs (journalctl)
 mactoshell ipc show           # Forward any arguments to `quickshell -p <store> ipc`
 mactoshell theme reload       # Reload matugen palette
 mactoshell notifications smart | toggle | dnd | clear
+mactoshell whichkey toggle | open [menuId] | close | reload
 
 # OSD (On-Screen Display)
 mactoshell osd volume up | down | mute | show [-- <custom cmd>]
@@ -274,6 +278,12 @@ qs -p src ipc call lockscreen simulateUnlock       # Preview lock_open transitio
 # OSD
 qs -p src ipc call osd display volume_up 65 100 "65%" false
 qs -p src ipc call osd hide
+
+# WhichKey
+qs -p src ipc call whichkey toggle
+qs -p src ipc call whichkey open power
+qs -p src ipc call whichkey close
+qs -p src ipc call whichkey reload
 
 # Notifications
 qs -p src ipc call notifications smartAction   # Focus reply -> dismiss -> toggle panel

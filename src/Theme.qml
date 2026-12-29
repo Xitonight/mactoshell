@@ -113,7 +113,7 @@ Singleton {
     readonly property int chipHeight: 38
 
     // --- Bar Feature Toggles ---
-    property bool volumeFill: true
+    property bool volumeFill: false
 
     // --- Workspace Connected Button Group Metrics ---
     readonly property int wsHeight: 30
@@ -174,6 +174,17 @@ Singleton {
     readonly property int lockInactivityTimeout: 12000
     readonly property int lockBatterySize: 14
     readonly property int lockBatteryIconSize: 18
+
+    // --- WhichKey Layout Metrics (M3 Expressive / Pixel Sheet) ---
+    readonly property int whichKeyMaxWidth: 760
+    readonly property int whichKeyMaxHeight: 560
+    readonly property int whichKeyColumnWidth: 236
+    readonly property int whichKeyGap: 8
+    readonly property int whichKeyTileHeight: 50
+    readonly property int whichKeyKeycapSize: 28
+    readonly property int whichKeyIconSize: 20
+    readonly property int whichKeyMargin: 20
+    readonly property real whichKeyScrimOpacity: 0.28
 
     function applyPalette(jsonText) {
         if (!jsonText || jsonText.trim().length === 0)

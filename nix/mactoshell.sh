@@ -40,6 +40,8 @@ IPC & Shortcuts:
   theme reload                Reload the matugen color palette
   notifications <cmd>         Shorthand for notification IPC:
                                 smart | toggle | dnd | clear
+  whichkey <cmd>              Shorthand for WhichKey IPC:
+                                toggle | open [menuId] | close | reload
 
 OSD:
   osd volume <up|down|mute|show> [-- <cmd...>]
@@ -454,6 +456,23 @@ notifications | notif)
   ;;
 osd)
   handle_osd "$@"
+  ;;
+whichkey | wk)
+  sub="${1:-toggle}"
+  if [[ $# -gt 0 ]]; then
+    shift
+  fi
+  case "$sub" in
+  toggle) exec "$QUICKSHELL" -p "$SHARE_DIR" ipc call whichkey toggle ;;
+  open) exec "$QUICKSHELL" -p "$SHARE_DIR" ipc call whichkey open "${1:-}" ;;
+  close) exec "$QUICKSHELL" -p "$SHARE_DIR" ipc call whichkey close ;;
+  reload) exec "$QUICKSHELL" -p "$SHARE_DIR" ipc call whichkey reload ;;
+  *)
+    echo "Unknown whichkey subcommand: $sub" >&2
+    usage
+    exit 1
+    ;;
+  esac
   ;;
 path)
   echo "shell:    $SHARE_DIR"

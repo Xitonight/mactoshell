@@ -7,5 +7,6 @@ Scope {
     Components.NotificationPopups {}
     Components.NotificationCenter {}
     Components.Osd {}
+    Components.WhichKey {}
     Components.LockscreenView {}
 }
