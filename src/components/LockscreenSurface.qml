@@ -510,6 +510,7 @@ Item {
                         anchors.horizontalCenter: parent.horizontalCenter
                         y: parent.parent.inkTopOffset
                         text: Time.hours
+                        renderType: Text.CurveRendering
                         font.family: Theme.displayFontFamily
                         font.pixelSize: Theme.lockClockSize
                         font.weight: Font.Bold
@@ -538,6 +539,7 @@ Item {
                         anchors.horizontalCenter: parent.horizontalCenter
                         y: parent.parent.inkTopOffset
                         text: Time.minutes
+                        renderType: Text.CurveRendering
                         font.family: Theme.displayFontFamily
                         font.pixelSize: Theme.lockClockSize
                         font.weight: Font.Bold
