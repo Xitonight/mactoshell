@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.3](https://github.com/Xitonight/mactoshell/compare/v0.7.2...v0.7.3) (2026-12-30)
+
+
+### Bug Fixes
+
+* **lockscreen:** use curveRendering to avoid rugged/wobbly curves ([b257b09](https://github.com/Xitonight/mactoshell/commit/b257b09a8a06fdc4b214b7b2894a4622ecf4cdfc))
+
 ## [0.7.2](https://github.com/Xitonight/mactoshell/compare/v0.7.1...v0.7.2) (2026-12-29)
 
 
