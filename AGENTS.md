@@ -60,7 +60,7 @@ Repository orientation guide for AI agents working on this Quickshell desktop sh
    - `NotificationServer` runs with `keepOnReload: true`. Check `notification.lastGeneration` so carried-over notifications stay in `history` without re-popping as toasts on hot-reload.
    - `Notification.expireTimeout` is handled in **both** milliseconds (`>= 100`) and seconds (`< 100`), capped at `30000ms`. `Critical` urgency never auto-expires.
    - Only one `org.freedesktop.Notifications` daemon can own DBus at a time. Stop `swaync` (`pkill swaync`) if testing notifications.
-   - Repetitive notifications coalesce in `Notifications.qml` using synchronous hints (`x-canonical-private-synchronous`, `synchronous`) or matching `appName + summary` within `Theme.notifCoalesceWindow`.
+   - Synchronous-hint notifications (`x-canonical-private-synchronous`, `synchronous`) replace in place in `Notifications.qml`. Non-sync notifications sharing `appName + summary` stack Android-style in `Notifications.groupedMessages` (rendered by `NotificationCard.qml` with a count badge and up to 5 visible lines).
 
 5. **Wayland Layer-Shell popups:**
    - Keep a small transparent `surfacePad` around `NotificationPopups.qml` so rounded card borders never clip against the Wayland surface edge during resize.

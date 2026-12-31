@@ -14,6 +14,8 @@ Singleton {
     property var popupSlots: []    // Persistent QtObject slots for flicker-free popup updates
     property var timestamps: ({})
     property var coalesceKeys: ({})
+    property var groupKeys: ({})
+    property var groupedMessages: ({})
     property var supersededIds: ({})
 
     property bool dnd: false
@@ -116,16 +118,48 @@ Singleton {
         const hint = root.syncHintFor(notification)
         if (hint.length > 0)
             return `sync:${hint}`
-        const app = (notification.appName || "").trim()
-        const summary = (notification.summary || "").trim()
-        return `app:${app}::${summary}`
+        return ""
     }
 
-    function isWithinCoalesceWindow(existingNotification, now) {
-        if (!existingNotification)
-            return false
-        const prevTs = root.timestamps[existingNotification.id] || 0
-        return (now - prevTs) <= Theme.notifCoalesceWindow
+    function groupKeyFor(notification) {
+        if (!notification)
+            return ""
+        const summary = (notification.summary || "").trim()
+        if (summary.length === 0)
+            return ""
+        const app = (notification.appName || "").trim()
+        return `group:${app}::${summary}`
+    }
+
+    function messagesFor(id) {
+        return root.groupedMessages[id] || []
+    }
+
+    function findHistoryIndexByGroupKey(key) {
+        for (let i = 0; i < root.history.length; i++) {
+            const id = root.history[i].id
+            if (root.groupKeys[id] === key)
+                return i
+        }
+        return -1
+    }
+
+    function cleanupNotificationMeta(id) {
+        if (root.groupKeys[id] !== undefined) {
+            const nextGroupKeys = Object.assign({}, root.groupKeys)
+            delete nextGroupKeys[id]
+            root.groupKeys = nextGroupKeys
+        }
+        if (root.groupedMessages[id] !== undefined) {
+            const nextMsgs = Object.assign({}, root.groupedMessages)
+            delete nextMsgs[id]
+            root.groupedMessages = nextMsgs
+        }
+        if (root.coalesceKeys[id] !== undefined) {
+            const nextKeys = Object.assign({}, root.coalesceKeys)
+            delete nextKeys[id]
+            root.coalesceKeys = nextKeys
+        }
     }
 
     function markSuperseded(oldNotification) {
@@ -158,30 +192,76 @@ Singleton {
         notification.tracked = true
 
         const now = Date.now()
-        const hasSyncHint = root.syncHintFor(notification).length > 0
-        const key = root.coalesceKeyFor(notification)
+        const syncKey = root.coalesceKeyFor(notification)
+        const hasSyncHint = syncKey.length > 0
+        const groupKey = hasSyncHint ? "" : root.groupKeyFor(notification)
+        const hasGroupKey = groupKey.length > 0
 
-        const nextKeys = Object.assign({}, root.coalesceKeys)
-        nextKeys[notification.id] = key
-        root.coalesceKeys = nextKeys
+        if (hasSyncHint) {
+            const nextKeys = Object.assign({}, root.coalesceKeys)
+            nextKeys[notification.id] = syncKey
+            root.coalesceKeys = nextKeys
+        } else if (hasGroupKey) {
+            const nextGroupKeys = Object.assign({}, root.groupKeys)
+            nextGroupKeys[notification.id] = groupKey
+            root.groupKeys = nextGroupKeys
+        }
 
         const ts = Object.assign({}, root.timestamps)
         ts[notification.id] = now
         root.timestamps = ts
 
+        // Track Android-style stacked messages for matching app + summary groups
+        const historyIdx = (!notification.transient) ? (hasSyncHint ? root.findHistoryIndexByKey(syncKey) : (hasGroupKey ? root.findHistoryIndexByGroupKey(groupKey) : -1)) : -1
+        const existingHistory = historyIdx >= 0 ? root.history[historyIdx] : null
+
+        const slotIdx = (!root.dnd && !notification.lastGeneration) ? (hasSyncHint ? root.findPopupSlotIndexByKey(syncKey) : (hasGroupKey ? root.findPopupSlotIndexByKey(groupKey) : -1)) : -1
+        const existingSlot = slotIdx >= 0 ? root.popupSlots[slotIdx] : null
+        const existingSlotNotif = existingSlot !== null ? existingSlot.notification : null
+
+        const prevGroupNotif = (hasGroupKey && existingHistory !== null && existingHistory.id !== notification.id) ? existingHistory : ((hasGroupKey && existingSlotNotif !== null && existingSlotNotif.id !== notification.id) ? existingSlotNotif : null)
+
+        if (hasGroupKey) {
+            const nextMsgs = Object.assign({}, root.groupedMessages)
+            let merged = []
+            if (prevGroupNotif !== null) {
+                const prevList = root.groupedMessages[prevGroupNotif.id]
+                if (prevList && prevList.length > 0)
+                    merged = prevList.slice()
+                else if ((prevGroupNotif.body || "").length > 0)
+                    merged = [prevGroupNotif.body]
+                delete nextMsgs[prevGroupNotif.id]
+            }
+            if ((notification.body || "").length > 0)
+                merged.push(notification.body)
+            if (merged.length > 20)
+                merged = merged.slice(merged.length - 20)
+            nextMsgs[notification.id] = merged
+            root.groupedMessages = nextMsgs
+        }
+
         // Track in history unless transient
         if (!notification.transient) {
-            const existingIdx = root.findHistoryIndexByKey(key)
-            const existing = existingIdx >= 0 ? root.history[existingIdx] : null
-            const shouldCoalesceHistory = existing !== null && existing.id !== notification.id && (hasSyncHint || root.isWithinCoalesceWindow(existing, now))
+            const shouldCoalesceHistory = existingHistory !== null && existingHistory.id !== notification.id
 
             if (shouldCoalesceHistory) {
-                const nextHistory = root.history.slice()
-                nextHistory[existingIdx] = notification
-                root.history = nextHistory
-                // Only dismiss old notification if it isn't also replaced by popup logic below
-                if (root.dnd || notification.lastGeneration)
-                    root.markSuperseded(existing)
+                const nextHistory = root.history.filter(n => n.id !== existingHistory.id && n.id !== notification.id)
+                if (hasGroupKey) {
+                    // Move updated thread to top of history (newest first)
+                    nextHistory.unshift(notification)
+                } else {
+                    // Keep sync-hint notifications in place
+                    const rebuilt = root.history.slice()
+                    rebuilt[historyIdx] = notification
+                    root.history = rebuilt
+                    if (root.dnd || notification.lastGeneration)
+                        root.markSuperseded(existingHistory)
+                }
+                if (hasGroupKey) {
+                    root.history = nextHistory
+                    if (root.dnd || notification.lastGeneration)
+                        root.markSuperseded(existingHistory)
+                }
             } else {
                 root.history = [notification, ...root.history.filter(n => n.id !== notification.id)]
                 if (!root.panelOpen && !notification.lastGeneration)
@@ -191,12 +271,9 @@ Singleton {
 
         // Show/update floating popup unless DND is active or carried over from a previous reload
         if (!root.dnd && !notification.lastGeneration) {
-            const slotIdx = root.findPopupSlotIndexByKey(key)
-            const existingSlot = slotIdx >= 0 ? root.popupSlots[slotIdx] : null
-            const shouldCoalescePopup = existingSlot !== null && existingSlot.notification !== null && existingSlot.notification.id !== notification.id && (hasSyncHint || root.isWithinCoalesceWindow(existingSlot.notification, now))
+            const shouldCoalescePopup = existingSlot !== null && existingSlotNotif !== null && existingSlotNotif.id !== notification.id
 
             if (shouldCoalescePopup) {
-                const oldNotif = existingSlot.notification
                 // Update persistent slot in place -> zero flicker, timer restarts
                 existingSlot.notification = notification
                 existingSlot.updatedAt = now
@@ -205,17 +282,18 @@ Singleton {
                 existingSlot.restartTimer()
 
                 const nextPopups = root.popups.slice()
-                const oldPopupIdx = nextPopups.findIndex(n => n.id === oldNotif.id)
+                const oldPopupIdx = nextPopups.findIndex(n => n.id === existingSlotNotif.id)
                 if (oldPopupIdx >= 0)
                     nextPopups[oldPopupIdx] = notification
                 else
                     nextPopups.unshift(notification)
                 root.popups = nextPopups
 
-                root.markSuperseded(oldNotif)
+                root.markSuperseded(existingSlotNotif)
+                if (existingHistory !== null && existingHistory.id !== existingSlotNotif.id && existingHistory.id !== notification.id)
+                    root.markSuperseded(existingHistory)
             } else {
-                // If an old slot with the same key existed outside the window, give it a unique key
-                const slotKey = existingSlot !== null ? `${key}#${notification.id}` : key
+                const slotKey = hasSyncHint ? syncKey : (hasGroupKey ? groupKey : `id:${notification.id}`)
                 const slot = popupSlotComponent.createObject(root, {
                     slotKey: slotKey,
                     notification: notification,
@@ -223,6 +301,9 @@ Singleton {
                 })
                 root.popupSlots = [slot, ...root.popupSlots]
                 root.popups = [notification, ...root.popups.filter(n => n.id !== notification.id)]
+
+                if (existingHistory !== null && existingHistory.id !== notification.id)
+                    root.markSuperseded(existingHistory)
             }
         }
 
@@ -278,6 +359,8 @@ Singleton {
         root.history = root.history.filter(n => n.id !== id)
         if (root.unreadCount > root.history.length)
             root.unreadCount = root.history.length
+        if (!root.popups.some(n => n.id === id))
+            root.cleanupNotificationMeta(id)
     }
 
     function dismissPopup(notification) {
@@ -328,6 +411,9 @@ Singleton {
         const list = root.history.slice()
         root.clearPopupSlots()
         root.history = []
+        root.coalesceKeys = ({})
+        root.groupKeys = ({})
+        root.groupedMessages = ({})
         root.unreadCount = 0
         root.replyFocusedId = -1
         root.replyFocusRequestId = -1

@@ -11,7 +11,7 @@ A lightweight, Material Design 3 (M3) desktop shell built with [Quickshell](http
   - Full `org.freedesktop.Notifications` daemon via `Quickshell.Services.Notifications` (`keepOnReload: true`).
   - Smoothly animated top-center floating toast stack (`NotificationPopups.qml`) and scrollable Notification Center drawer (`NotificationCenter.qml`).
   - Shared M3 card (`NotificationCard.qml`) supporting app icons, images, actions, critical urgency styling, and inline replies.
-  - Automatic coalescing for repetitive notifications using synchronous hints (`x-canonical-private-synchronous`, `synchronous`) or matching `appName + summary` within a configurable window (`5000ms`).
+  - Android-style message grouping for repeated notifications from the same `appName + summary` (stacking up to 5 visible lines with a count badge), plus in-place coalescing for synchronous hints (`x-canonical-private-synchronous`, `synchronous`).
   - Do Not Disturb (DND) mode that suppresses popups while still recording history.
   - Smart `Super + N` IPC action (`smartAction`): focus inline reply → dismiss → toggle Notification Center.
 - **On-Screen Display (`Osd.qml`):** Click-through lower-center Material Design 3 Expressive Large slider with a split rounded track, vertical pill handle, inset icon, trailing stop indicator dot, outer drop shadow, and floating value indicator bubble for volume, brightness, or custom values—triggered via `mactoshell osd` with configurable backend commands.
@@ -244,7 +244,9 @@ The top bar is organized into three zones:
   - `Critical` urgency never auto-expires and uses the M3 error border/accent.
   - Explicit `expireTimeout` values are accepted in both seconds (`< 100`) and milliseconds (`>= 100`), capped at `30000ms`.
   - Hovering over a toast or focusing its inline reply pauses auto-expiry.
-- **Coalescing:** Notifications sharing a synchronous hint (`x-canonical-private-synchronous` or `synchronous`), or matching `appName + summary` within `Theme.notifCoalesceWindow` (`5000ms`), update in place inside persistent popup slots without flicker and reset the expiry timer.
+- **Grouping & Coalescing:**
+  - Notifications sharing a synchronous hint (`x-canonical-private-synchronous` or `synchronous`) replace in place inside persistent popup slots without flicker and reset the expiry timer.
+  - Subsequent notifications with the same `appName` and non-empty `summary` (e.g., multiple messages from the same chat sender) update the existing card in place and stack their message lines Android-style (showing a count badge, up to 5 visible lines, and `+N earlier` when more arrive).
 - **Stack Limit:** Up to `4` toast popups are shown at once (`Theme.notifMaxPopups`).
 - **Notification Center Keybinds:** While open (and not focused in an inline reply input): `j`/`k` scroll, `Ctrl+d`/`Ctrl+u` half-page scroll, `d` toggles DND, `c` clears all notifications, and `Esc` closes the panel.
 
@@ -335,7 +337,7 @@ When `matugen` writes the file, colors transition smoothly over `320ms` (`Theme.
 
 ## Customization & Notes
 
-- **Tokens & metrics:** Adjust bar height, corner radius, typography sizes, motion durations, notification widths, timeouts, and coalescing window in [`src/Theme.qml`](src/Theme.qml).
+- **Tokens & metrics:** Adjust bar height, corner radius, typography sizes, motion durations, notification widths, and timeouts in [`src/Theme.qml`](src/Theme.qml).
 - **Qt 6.12 property naming:** Never declare a QML property starting with `on` followed by an uppercase letter (e.g., `onSurface`, `onError`), as Qt 6.12 parses it as a signal handler. `Theme.qml` uses `snake_case` (`on_surface`, `on_error`, etc.) and maps camelCase JSON keys automatically inside `applyPalette()`.
 - **Fonts:** Icons use `Material Symbols Rounded` ligature strings (e.g., `"volume_up"`, `"wifi"`, `"notifications"`), not Nerd Font codepoints. After installing or updating system fonts, restart Quickshell rather than relying on hot-reload so fontconfig changes take effect.
 - **Wayland layer-shell:** `NotificationPopups.qml` includes a transparent `surfacePad` (`12px`) so rounded borders never clip during resize. Keyboard focus stays `WlrKeyboardFocus.None` except while the Notification Center is open or an inline reply input is focused (`WlrKeyboardFocus.OnDemand`).

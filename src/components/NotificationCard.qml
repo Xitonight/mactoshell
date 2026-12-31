@@ -16,6 +16,11 @@ Rectangle {
 
     readonly property bool isCritical: notification !== null && notification.urgency === NotificationUrgency.Critical
     readonly property string timeLabel: notification ? Notifications.formatRelativeTime(Notifications.timestampFor(notification.id)) : ""
+    readonly property var groupedMessages: notification ? Notifications.messagesFor(notification.id) : []
+    readonly property int messageCount: groupedMessages.length
+    readonly property int maxVisibleMessages: 5
+    readonly property int hiddenMessageCount: Math.max(0, messageCount - maxVisibleMessages)
+    readonly property var visibleMessages: hiddenMessageCount > 0 ? groupedMessages.slice(messageCount - maxVisibleMessages) : groupedMessages
 
     signal requestDismiss
 
@@ -137,6 +142,27 @@ Rectangle {
                 elide: Text.ElideRight
             }
 
+            Rectangle {
+                visible: root.messageCount > 1
+                implicitHeight: 20
+                implicitWidth: Math.max(20, groupCountText.implicitWidth + 10)
+                radius: Theme.cornerFull
+                color: root.isCritical ? Theme.errorContainer : Theme.secondaryContainer
+
+                Text {
+                    id: groupCountText
+                    anchors.centerIn: parent
+                    text: root.messageCount
+                    color: root.isCritical ? Theme.on_error_container : Theme.on_secondary_container
+                    font.family: Theme.fontFamily
+                    font.pixelSize: Theme.fontSizeLabelSmall
+                    font.weight: Font.DemiBold
+                    font.features: ({
+                            "tnum": 1
+                        })
+                }
+            }
+
             Text {
                 text: root.timeLabel
                 color: Theme.outline
@@ -196,7 +222,7 @@ Rectangle {
 
                 Text {
                     Layout.fillWidth: true
-                    visible: root.notification && (root.notification.body || "").length > 0
+                    visible: root.messageCount <= 1 && root.notification && (root.notification.body || "").length > 0
                     text: root.notification ? root.notification.body : ""
                     textFormat: Text.StyledText
                     color: Theme.on_surface_variant
@@ -206,6 +232,46 @@ Rectangle {
                     wrapMode: Text.Wrap
                     maximumLineCount: 5
                     elide: Text.ElideRight
+                }
+
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    visible: root.messageCount > 1
+                    spacing: 3
+
+                    Text {
+                        Layout.fillWidth: true
+                        visible: root.hiddenMessageCount > 0
+                        text: `+${root.hiddenMessageCount} earlier`
+                        color: Theme.outline
+                        font.family: Theme.fontFamily
+                        font.pixelSize: Theme.fontSizeLabelSmall
+                        font.weight: Font.Medium
+                    }
+
+                    Repeater {
+                        model: root.visibleMessages
+
+                        delegate: Text {
+                            id: msgLine
+                            required property var modelData
+                            required property int index
+
+                            readonly property bool isLatest: index === root.visibleMessages.length - 1
+
+                            Layout.fillWidth: true
+                            text: String(modelData)
+                            textFormat: Text.StyledText
+                            color: isLatest ? Theme.on_surface : Theme.on_surface_variant
+                            opacity: isLatest ? 1.0 : 0.85
+                            font.family: Theme.fontFamily
+                            font.pixelSize: Theme.notifFontSizeBody
+                            font.weight: Font.Normal
+                            wrapMode: Text.Wrap
+                            maximumLineCount: 2
+                            elide: Text.ElideRight
+                        }
+                    }
                 }
             }
 

@@ -138,7 +138,6 @@ Singleton {
     readonly property int notifDefaultTimeout: 5000
     readonly property int notifLowTimeout: 3500
     readonly property int notifMaxPopups: 4
-    readonly property int notifCoalesceWindow: 5000
 
     // --- OSD Layout Metrics (M3 Expressive Large Slider) ---
     readonly property int osdWidth: 340
