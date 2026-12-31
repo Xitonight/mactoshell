@@ -10,7 +10,7 @@
 }:
 let
   pname = "mactoshell";
-  version = "0.7.3"; # x-release-please-version
+  version = "0.8.0"; # x-release-please-version
 
   # Include only runtime files; excludes .devenv, .git, .qmlls.ini, README.md, etc.
   src = lib.fileset.toSource {
