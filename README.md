@@ -149,6 +149,7 @@ With `systemd.enable = true` (the default), `mactoshell` starts automatically wi
 ```ini
 # Notifications
 bind = SUPER, N, exec, mactoshell notifications smart
+bind = SUPER SHIFT, N, exec, mactoshell notifications dnd
 
 # Volume & Brightness OSD
 bindel = , XF86AudioRaiseVolume,  exec, mactoshell osd volume up
@@ -245,6 +246,7 @@ The top bar is organized into three zones:
   - Hovering over a toast or focusing its inline reply pauses auto-expiry.
 - **Coalescing:** Notifications sharing a synchronous hint (`x-canonical-private-synchronous` or `synchronous`), or matching `appName + summary` within `Theme.notifCoalesceWindow` (`5000ms`), update in place inside persistent popup slots without flicker and reset the expiry timer.
 - **Stack Limit:** Up to `4` toast popups are shown at once (`Theme.notifMaxPopups`).
+- **Notification Center Keybinds:** While open (and not focused in an inline reply input): `j`/`k` scroll, `Ctrl+d`/`Ctrl+u` half-page scroll, `d` toggles DND, `c` clears all notifications, and `Esc` closes the panel.
 
 ### Testing Notifications
 

@@ -10,6 +10,107 @@ Rectangle {
     property real leftRadius: Theme.chipHeight / 2
     property real rightRadius: Theme.chipHeight / 2
 
+    property bool initialized: false
+    property real iconScale: 1.0
+    property real iconRotation: 0
+
+    Component.onCompleted: initialized = true
+
+    Connections {
+        target: Notifications
+        function onDndChanged() {
+            if (!root.initialized)
+                return
+            dndMutedAnim.stop()
+            bellRingAnim.stop()
+            if (Notifications.dnd)
+                dndMutedAnim.start()
+            else
+                bellRingAnim.start()
+        }
+    }
+
+    // Subtle muted dip + tilt when DND turns on
+    ParallelAnimation {
+        id: dndMutedAnim
+        SequentialAnimation {
+            NumberAnimation {
+                target: root
+                property: "iconScale"
+                to: 0.94
+                duration: 60
+                easing.type: Easing.OutCubic
+            }
+            NumberAnimation {
+                target: root
+                property: "iconScale"
+                to: 1.0
+                duration: 130
+                easing.type: Easing.OutCubic
+            }
+        }
+        SequentialAnimation {
+            NumberAnimation {
+                target: root
+                property: "iconRotation"
+                to: -4
+                duration: 60
+                easing.type: Easing.OutCubic
+            }
+            NumberAnimation {
+                target: root
+                property: "iconRotation"
+                to: 0
+                duration: 130
+                easing.type: Easing.OutCubic
+            }
+        }
+    }
+
+    // Subtle bell sway + scale pop when DND turns off
+    ParallelAnimation {
+        id: bellRingAnim
+        SequentialAnimation {
+            NumberAnimation {
+                target: root
+                property: "iconScale"
+                to: 0.94
+                duration: 55
+                easing.type: Easing.OutCubic
+            }
+            NumberAnimation {
+                target: root
+                property: "iconScale"
+                to: 1.0
+                duration: 130
+                easing.type: Easing.OutCubic
+            }
+        }
+        SequentialAnimation {
+            NumberAnimation {
+                target: root
+                property: "iconRotation"
+                to: 5
+                duration: 60
+                easing.type: Easing.OutCubic
+            }
+            NumberAnimation {
+                target: root
+                property: "iconRotation"
+                to: -3
+                duration: 75
+                easing.type: Easing.InOutCubic
+            }
+            NumberAnimation {
+                target: root
+                property: "iconRotation"
+                to: 0
+                duration: 85
+                easing.type: Easing.OutCubic
+            }
+        }
+    }
+
     implicitHeight: Theme.chipHeight
     implicitWidth: row.implicitWidth + 20
     topLeftRadius: leftRadius
@@ -84,6 +185,7 @@ Rectangle {
         spacing: 5
 
         Text {
+            id: bellIcon
             text: Notifications.dnd ? "notifications_off" : "notifications"
             color: {
                 if (Notifications.panelOpen)
@@ -96,6 +198,16 @@ Rectangle {
             }
             font.family: Theme.iconFontFamily
             font.pixelSize: Theme.iconSize
+            transformOrigin: Item.Top
+            scale: root.iconScale
+            rotation: root.iconRotation
+
+            Behavior on color {
+                ColorAnimation {
+                    duration: Theme.animFast
+                    easing.type: Easing.OutCubic
+                }
+            }
         }
 
         Text {
