@@ -32,7 +32,12 @@ Scope {
             WlrLayershell.keyboardFocus: Notifications.panelOpen ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
             implicitWidth: Theme.notifCenterWidth
-            implicitHeight: Math.min(panelCol.implicitHeight + 36, Theme.notifCenterMaxHeight)
+            implicitHeight: Theme.notifCenterMaxHeight
+
+            // Only the visible card accepts pointer input; empty space below is click-through
+            mask: Region {
+                item: container
+            }
 
             onVisibleChanged: {
                 if (visible) {
@@ -165,12 +170,25 @@ Scope {
 
             Rectangle {
                 id: container
-                anchors.fill: parent
+                anchors.top: parent.top
+                anchors.left: parent.left
+                anchors.right: parent.right
+                readonly property real targetBodyHeight: Notifications.history.length === 0 ? (emptyState.implicitHeight + 52) : Math.min(listView.contentHeight, Theme.notifCenterMaxHeight - 104)
+                height: Math.min(headerRow.implicitHeight + 14 + targetBodyHeight + 36, Theme.notifCenterMaxHeight)
+                clip: true
                 radius: Theme.cornerXl
                 color: Theme.surfaceContainerLow
                 border.width: 1
                 border.color: Qt.rgba(Theme.outlineVariant.r, Theme.outlineVariant.g, Theme.outlineVariant.b, Theme.borderAlpha)
                 focus: true
+
+                Behavior on height {
+                    enabled: centerWindow.visible
+                    NumberAnimation {
+                        duration: Theme.animFast
+                        easing.type: Easing.OutCubic
+                    }
+                }
 
                 Keys.onEscapePressed: Notifications.closePanel()
                 Keys.onPressed: event => {
@@ -222,6 +240,7 @@ Scope {
 
                     // --- Header ---
                     RowLayout {
+                        id: headerRow
                         Layout.fillWidth: true
                         spacing: 10
 
@@ -342,11 +361,21 @@ Scope {
 
                     // --- Empty State ---
                     Item {
+                        id: emptyState
                         Layout.fillWidth: true
                         Layout.topMargin: 24
                         Layout.bottomMargin: 28
                         implicitHeight: emptyCol.implicitHeight
                         visible: Notifications.history.length === 0
+                        opacity: visible ? 1 : 0
+
+                        Behavior on opacity {
+                            enabled: centerWindow.visible
+                            NumberAnimation {
+                                duration: Theme.animFast
+                                easing.type: Easing.OutCubic
+                            }
+                        }
 
                         Column {
                             id: emptyCol
