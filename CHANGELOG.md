@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.8.0](https://github.com/Xitonight/mactoshell/compare/v0.7.3...v0.8.0) (2026-12-31)
+
+
+### Features
+
+* **notifications:** add android-style message grouping ([e6cbc08](https://github.com/Xitonight/mactoshell/commit/e6cbc084238c014277b915aaf787a05a60b2e49d))
+* **notifications:** add center keybinds and dnd animations ([baae9dc](https://github.com/Xitonight/mactoshell/commit/baae9dccbe67c2b34e3bc6b51ffbbeab0c5262d7))
+* **notifications:** animate center height transitions ([bb56889](https://github.com/Xitonight/mactoshell/commit/bb56889c30b52982b24316a2755e02d9a1e834bd))
+
 ## [0.7.3](https://github.com/Xitonight/mactoshell/compare/v0.7.2...v0.7.3) (2026-12-30)
 
 
